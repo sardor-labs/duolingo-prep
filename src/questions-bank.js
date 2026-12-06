@@ -816,9 +816,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Hi! Come on in. Are you here to go over the cellular respiration lab report?',
         options: [
           'Yes, thanks for seeing me. I had a quick question about the data analysis section.',
-          'No, I am looking for the campus swimming pool schedule.',
-          'Actually, I already graduated three years ago.',
-          'I forgot whether biology is a type of math.'
+          'Yes, thank you. I wanted to ask why my midterm exam grade is still not posted.',
+          'Actually, I stopped by to borrow an extra lab coat before tomorrow’s lecture.',
+          'Hi Maya, I need help picking a research partner for next semester’s genetics class.'
         ],
         correct: 'Yes, thanks for seeing me. I had a quick question about the data analysis section.'
       },
@@ -826,9 +826,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Sure, happy to help. Which part of the data analysis is giving you trouble — the oxygen graph or the error calculation?',
         options: [
           'Mainly the error calculation. I am unsure whether to use standard deviation across all three trials.',
-          'I already ate lunch at the student cafeteria.',
-          'I prefer reading historical novels on rainy weekends.',
-          'The projector in the lecture hall was painted blue.'
+          'Mainly the equipment list, since we forgot which brand of microscope slide we used.',
+          'Actually, I finished all the graphs and calculations and just need my lab attendance signed.',
+          'My partner already calculated everything, so I only came to check the final due date.'
         ],
         correct: 'Mainly the error calculation. I am unsure whether to use standard deviation across all three trials.'
       },
@@ -836,9 +836,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Good catch! Yes, include the standard deviation for the three trials and briefly mention any outlier in your discussion paragraph.',
         options: [
           'That makes sense. Also, since our lab partner was sick yesterday, could we get a 24-hour extension?',
-          'Okay, so I should delete all three trials and leave the page blank?',
-          'Wait, is standard deviation a museum downtown?',
-          'I will buy three new bicycles tomorrow afternoon.'
+          'Got it, so we should average only two trials and skip mentioning the outlier altogether?',
+          'Sounds good, thanks! Does that mean our discussion section needs at least five outside citations?',
+          'Understood! Should we re-run all three oxygen trials in the lab before turning it in today?'
         ],
         correct: 'That makes sense. Also, since our lab partner was sick yesterday, could we get a 24-hour extension?'
       },
@@ -846,9 +846,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Since you came by early to check, I can approve an extension until Thursday at five p.m. Just email me a quick reminder tonight.',
         options: [
           'Got it, I will send that email tonight. Should both my partner and I upload the final PDF or just one of us?',
-          'I refuse to submit any report this semester.',
-          'Thursday is when I plan to drop out of school.',
-          'Please cancel my library membership instead.'
+          'Thank you! In that case, we will bring printed paper copies to your office on Friday morning.',
+          'Wait, does that mean our extension request was denied and we have to submit it tonight?',
+          'Appreciate it! Do we also need the department chair’s signature before emailing the reminder?'
         ],
         correct: 'Got it, I will send that email tonight. Should both my partner and I upload the final PDF or just one of us?'
       },
@@ -856,9 +856,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Only one partner needs to upload the group PDF to the course portal, as long as both of your student IDs appear on the cover page.',
         options: [
           'Thank you so much, Maya! I will double-check both IDs and upload our group report on Thursday.',
-          'Alright, I will submit twenty blank pages instead.',
-          'I never enrolled in the biology course anyway.',
-          'Where can I buy concert tickets on campus?'
+          'Got it, I will have both of us upload separate copies tonight without a cover page.',
+          'Thanks! So I should email the report directly to you instead of using the course portal?',
+          'Understood, I will leave my partner’s ID off the cover page since she missed the last lab.'
         ],
         correct: 'Thank you so much, Maya! I will double-check both IDs and upload our group report on Thursday.'
       }
@@ -897,9 +897,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Good afternoon! I pulled up your transcript. How are you feeling about your workload this term?',
         options: [
           'Pretty good overall, though balancing two lab courses with my part-time job has been intense.',
-          'My suitcase is still at the train station.',
-          'I think Tuesday tastes better than Friday.',
-          'I never enrolled at this university.'
+          'Actually, I am thinking of withdrawing from this semester and taking a year off campus.',
+          'It is fine, though I mostly stopped by to request an official copy of my high school transcript.',
+          'Not bad, except I wanted to change my graduation ceremony date before this Friday.'
         ],
         correct: 'Pretty good overall, though balancing two lab courses with my part-time job has been intense.'
       },
@@ -907,9 +907,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'I see that. For next semester, you still need an ethics seminar and a statistics class. Do you want to take both together?',
         options: [
           'That sounds manageable if I take the morning ethics seminar and keep Fridays open for work.',
-          'No, I want to register for six advanced physics labs at midnight.',
-          'Statistics is only taught inside coffee shops.',
-          'I forgot how to read English books.'
+          'I already completed both ethics and statistics last fall, so I would prefer two art electives.',
+          'Yes, let’s schedule both seminars back-to-back on Friday afternoon right before my work shift.',
+          'I think I should drop statistics completely and switch to an extra biology lab next term.'
         ],
         correct: 'That sounds manageable if I take the morning ethics seminar and keep Fridays open for work.'
       },
@@ -917,9 +917,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Smart plan. There is an open seat in Professor Green’s ethics seminar on Mondays and Wednesdays at ten. Would you like me to reserve it?',
         options: [
           'Yes, please! Ten o’clock works perfectly with my schedule. Do I need a prerequisite for statistics?',
-          'No, cancel all my classes for the next two years.',
-          'Professor Green sold me a broken bicycle.',
-          'I prefer taking exams without enrolling in any course.'
+          'No thanks, ten o’clock conflicts directly with my Friday part-time work hours.',
+          'That sounds great, though could you move Professor Green’s seminar to Tuesday evening instead?',
+          'Yes, reserve it please! And should I retake general chemistry before enrolling in ethics?'
         ],
         correct: 'Yes, please! Ten o’clock works perfectly with my schedule. Do I need a prerequisite for statistics?'
       },
@@ -927,9 +927,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Your calculus credit from last fall satisfies the prerequisite, so you are cleared to register as soon as the portal opens Friday morning.',
         options: [
           'Great news! Is there also a weekly discussion lab for statistics that I should sign up for?',
-          'Wait, why did my laptop turn into a refrigerator?',
-          'I will ignore the portal until next summer.',
-          'Calculus is not a real branch of mathematics.'
+          'Oh no, so I need to pass a placement exam before I am allowed to enter the statistics class?',
+          'Wait, does that mean I still have to take introductory calculus first next semester?',
+          'Got it, I will wait until Monday evening to log into the registration portal for the first time.'
         ],
         correct: 'Great news! Is there also a weekly discussion lab for statistics that I should sign up for?'
       },
@@ -937,9 +937,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Yes, select the Wednesday afternoon lab section so it pairs smoothly with your morning seminar and leaves your Fridays completely free.',
         options: [
           'Awesome, thank you, Dr. Patel! I will register on Friday morning and pick the Wednesday lab.',
-          'Okay, I will schedule every class on Friday midnight.',
-          'Please erase my transcript from last fall.',
-          'I am going to switch my major to deep-sea diving.'
+          'Thanks, Dr. Patel! I will choose the Friday afternoon lab so I can finish earlier on Wednesdays.',
+          'Understood, I will skip the discussion lab for now and only register for the main lecture.',
+          'Sounds good! I will email Professor Green to register me manually next Thursday instead.'
         ],
         correct: 'Awesome, thank you, Dr. Patel! I will register on Friday morning and pick the Wednesday lab.'
       }
@@ -978,9 +978,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Hello! Welcome to the special collections desk. How can I assist you with your research today?',
         options: [
           'Hi! I am writing a history paper on 1920s city transit and hoped to view the local newspaper archive.',
-          'Can you help me order a pepperoni pizza for tonight?',
-          'I want to return three broken basketballs to the gym.',
-          'Actually, I am looking for the chemistry lab safety goggles.'
+          'Hi! I want to return an overdue economics textbook and pay my library printing fee.',
+          'Hello, could you tell me where the quiet group study rooms on the fourth floor are located?',
+          'Good afternoon! I need help logging into my student portal to check next semester’s tuition.'
         ],
         correct: 'Hi! I am writing a history paper on 1920s city transit and hoped to view the local newspaper archive.'
       },
@@ -988,9 +988,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'We do hold that archive on microfilm and in original bound volumes. Do you have specific dates in mind?',
         options: [
           'Yes, mainly issues from spring 1924 when the first streetcar line opened downtown.',
-          'I prefer reading science fiction novels published next century.',
-          'Spring weather is usually warmer than winter snow.',
-          'No, I have no topic and no class this semester.'
+          'Not really, any modern newspaper published in the past five years should work for me.',
+          'I only need photographs of recent subway renovations from last summer, if possible.',
+          'Actually, I just wanted to browse the general fiction shelves on the ground floor.'
         ],
         correct: 'Yes, mainly issues from spring 1924 when the first streetcar line opened downtown.'
       },
@@ -998,9 +998,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Great, the 1924 microfilm reels are ready immediately, and you can export high-resolution PDF scans right from the reader.',
         options: [
           'That is super convenient! Do I need to bring my own USB drive to save the scanned pages?',
-          'So I should tear the original pages out of the book and take them home?',
-          'Wait, can the microfilm machine brew espresso?',
-          'I never use computers when writing papers.'
+          'Got it, thank you! So the 1924 reels are checked out and won’t arrive until next Tuesday?',
+          'That helps, thanks! Could I borrow the original bound volumes and take them back to my dorm?',
+          'Understood, so the microfilm reader only prints paper copies and cannot save digital scans?'
         ],
         correct: 'That is super convenient! Do I need to bring my own USB drive to save the scanned pages?'
       },
@@ -1008,9 +1008,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Yes, bring a USB drive or you can email the PDF files directly to your university account before our reading room closes at six.',
         options: [
           'Great, I will email the scans to myself! Also, how should I cite a microfilm newspaper article in Chicago style?',
-          'I will come back next year after I graduate.',
-          'Please throw away the 1924 archive tomorrow.',
-          'Thanks, I am going straight to the swimming pool instead.'
+          'Perfect, I will leave the reader running overnight and pick up the files tomorrow morning.',
+          'Okay, so USB drives are prohibited and we can only photograph the screen with our phones?',
+          'Understood! Since the room closes at four today, I had better come back tomorrow morning.'
         ],
         correct: 'Great, I will email the scans to myself! Also, how should I cite a microfilm newspaper article in Chicago style?'
       },
@@ -1018,9 +1018,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Include the newspaper name, exact publication date, and note the library collection plus the reel number at the end of the citation.',
         options: [
           'Perfect, that helps a lot! I will get started on the reader now and finish before six.',
-          'Okay, I will make up random page numbers in my bibliography.',
-          'Do I have to return my computer monitor to the bookstore?',
-          'I prefer not citing any historical sources at all.'
+          'Got it, so I can leave out the publication date and reel number as long as I name the city.',
+          'Thanks! That means I should cite the microfilm under APA format instead of Chicago style.',
+          'Makes sense! I will check out the original reels from the front desk and scan them at home.'
         ],
         correct: 'Perfect, that helps a lot! I will get started on the reader now and finish before six.'
       }
@@ -1059,9 +1059,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Hi there! Have a seat. Are you inquiring about the summer sustainability fellowship in Copenhagen?',
         options: [
           'Yes! I am an environmental science junior and wanted to confirm the eligibility rules before applying.',
-          'No, I came to repair the building’s elevator.',
-          'Copenhagen is famous for being a desert island.',
-          'I forgot what major I enrolled in yesterday.'
+          'Actually, I came by to ask about winter housing contracts for incoming freshman students.',
+          'Hi Claire! I already completed the Copenhagen fellowship last year and need to submit my travel receipt.',
+          'No, I am looking to transfer my language credits from a weekend community workshop.'
         ],
         correct: 'Yes! I am an environmental science junior and wanted to confirm the eligibility rules before applying.'
       },
@@ -1069,9 +1069,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Wonderful! Applicants need at least a 3.3 GPA, two faculty recommendations, and one completed urban ecology course.',
         options: [
           'I meet the GPA requirement and finished urban ecology last fall, though one professor asked if she can submit her letter next Tuesday.',
-          'Wait, does GPA stand for Grand Piano Association?',
-          'I failed every science class on purpose.',
-          'Can my pet cat write the faculty recommendation?'
+          'I have a 2.8 GPA right now, so I was hoping to substitute an introductory literature course instead.',
+          'Actually, I plan to take the urban ecology course next summer after finishing the fellowship abroad.',
+          'Great, so neither faculty recommendation letters nor a minimum GPA is required for environmental majors.'
         ],
         correct: 'I meet the GPA requirement and finished urban ecology last fall, though one professor asked if she can submit her letter next Tuesday.'
       },
@@ -1079,9 +1079,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'That is completely fine — your personal essays are due Friday, while recommendation letters have a five-day grace period until next Wednesday.',
         options: [
           'What a relief! Should I also submit an official transcript, or can your office pull my records internally?',
-          'Great, so I will wait until September to submit my essay.',
-          'Let us cancel my application right now.',
-          'Do I need to mail cash inside an envelope?'
+          'That is great news—so I can wait until next Wednesday to upload both my essays and letters together?',
+          'I see, so recommendation letters arriving after this Friday will automatically disqualify my file.',
+          'Understood! Should I ask my professor to mail a sealed paper letter by Thursday afternoon instead?'
         ],
         correct: 'What a relief! Should I also submit an official transcript, or can your office pull my records internally?'
       },
@@ -1089,9 +1089,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'An unofficial PDF from the student portal is enough for the first review round; we only request official transcripts if you are nominated.',
         options: [
           'Got it! And when will finalists be notified about short virtual interviews?',
-          'Okay, I will delete my student portal account tonight.',
-          'I prefer applying without submitting any documents.',
-          'Thank you for the free train ticket to Antarctica.'
+          'So I need to pay for and mail a sealed official registrar transcript before Friday’s deadline.',
+          'Understood, so nominees never need to provide an official transcript at any stage of selection.',
+          'Makes sense—should I bring a printed copy of my portal transcript to the Copenhagen airport?'
         ],
         correct: 'Got it! And when will finalists be notified about short virtual interviews?'
       },
@@ -1099,9 +1099,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'The selection committee sends interview invitations by the first Monday of next month, right after reviewing all files.',
         options: [
           'Awesome, Claire! I will upload my essay and portal transcript by Friday and remind my professor before Tuesday.',
-          'Sounds good, I will skip the virtual interview if invited.',
-          'Can I nominate my classmate without submitting essays?',
-          'Wait, which country is our campus library in?'
+          'Got it, I will call the selection committee tomorrow morning to schedule my in-person interview.',
+          'Thanks! Since letters are due next month, I will hold off on writing my essays until then.',
+          'Perfect, I will wait to upload my unofficial transcript until after next month’s interview results.'
         ],
         correct: 'Awesome, Claire! I will upload my essay and portal transcript by Friday and remind my professor before Tuesday.'
       }
@@ -1140,9 +1140,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Hey! Thanks for sending over the Robotics Club budget sheet. Walk me through what this funding covers.',
         options: [
           'Sure! Most of it covers regional train tickets for six team members and registration fees for the spring robotics contest.',
-          'We want to buy fifty bicycles for a marathon.',
-          'Actually, our club only meets to watch cooking shows.',
-          'I lost the budget sheet at the grocery store.'
+          'Mostly we need funding to renovate our club storage closet and buy new office desks.',
+          'Actually, I came to ask about booking the main auditorium for a film screening next month.',
+          'This sheet only requests funds for end-of-year club t-shirts rather than any travel costs.'
         ],
         correct: 'Sure! Most of it covers regional train tickets for six team members and registration fees for the spring robotics contest.'
       },
@@ -1150,9 +1150,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'The travel and registration lines look reasonable, though our office cannot reimburse hotel meals unless receipts are itemized.',
         options: [
           'Understood — we will keep every itemized meal receipt and stay within the forty-dollar daily student allowance.',
-          'Wait, so we should throw away all our receipts immediately?',
-          'Robots usually eat three pizzas per day.',
-          'We plan to stay in a five-star palace for three weeks.'
+          'That is fine, since we only need credit card bank statements rather than itemized meal receipts.',
+          'Great, so the office covers unlimited hotel room service even without submitting any receipts.',
+          'Got it, we will pay for the regional train tickets out of pocket and skip reimbursement altogether.'
         ],
         correct: 'Understood — we will keep every itemized meal receipt and stay within the forty-dollar daily student allowance.'
       },
@@ -1160,9 +1160,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Perfect. One last thing: the student senate wants clubs receiving grants to host one open campus workshop afterward.',
         options: [
           'We would love to! In April we can run a beginner Arduino building workshop open to all students.',
-          'No, our club refuses to let any other students enter our building.',
-          'April is when winter snowstorms begin in July.',
-          'Can we host the workshop in another country without telling anyone?'
+          'Actually, our club bylaws restrict technical workshops strictly to senior engineering officers.',
+          'That sounds tough—could we submit a written summary report instead of hosting a campus event?',
+          'We already hosted a closed orientation last fall, so we prefer not organizing anything this spring.'
         ],
         correct: 'We would love to! In April we can run a beginner Arduino building workshop open to all students.'
       },
@@ -1170,9 +1170,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'An April Arduino workshop checks every box. Once you upload the workshop flyer draft, I will sign off on the transfer today.',
         options: [
           'Great! Should we also submit a post-trip attendance sign-in sheet after the workshop wraps up?',
-          'Wait, what is a robotics club again?',
-          'I will wait until next semester to read your email.',
-          'Please send the funding to my personal vacation account.'
+          'Wait, so funding cannot be released until late April after the workshop has already taken place?',
+          'Got it, should we mail the printed workshop flyers directly to the regional contest judges?',
+          'Thanks! Does that mean the transfer is approved already without needing a flyer draft?'
         ],
         correct: 'Great! Should we also submit a post-trip attendance sign-in sheet after the workshop wraps up?'
       },
@@ -1180,9 +1180,9 @@ const INTERACTIVE_LISTENING_BANK = [
         audioText: 'Yes, just attach a quick photo or digital sign-in list with your itemized travel receipts within five days after returning.',
         options: [
           'Awesome, Jordan! I will email the flyer draft this afternoon so we can book our train tickets.',
-          'Okay, I will delete all digital photos after the competition.',
-          'Let us cancel the workshop and return the robot parts.',
-          'Do train stations accept library cards instead of tickets?'
+          'Sounds good! I will wait until the end of the semester to turn in our travel receipts.',
+          'Understood, I will only send the digital sign-in list and hold onto our meal receipts.',
+          'Great, we will book the train tickets now and skip creating an April workshop flyer.'
         ],
         correct: 'Awesome, Jordan! I will email the flyer draft this afternoon so we can book our train tickets.'
       }

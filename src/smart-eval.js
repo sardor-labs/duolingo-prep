@@ -245,7 +245,17 @@ const STOP_WORDS = new Set([
   'way', 'who', 'did', 'let', 'put', 'say', 'she', 'too', 'use', 'with', 'that', 'this', 'from',
   'they', 'will', 'have', 'what', 'when', 'where', 'which', 'their', 'there', 'about', 'would', 'could',
   'should', 'into', 'than', 'then', 'them', 'these', 'those', 'some', 'been', 'being', 'more', 'most',
-  'very', 'just', 'also', 'each', 'many', 'such', 'below', 'image', 'describe', 'write', 'speak', 'minute'
+  'very', 'just', 'also', 'each', 'many', 'such', 'below', 'image', 'describe', 'write', 'speak', 'minute',
+  'conversation', 'summarize', 'summary', 'including', 'explain', 'explaining', 'mention', 'mentioning',
+  'detail', 'detailing', 'meeting', 'session', 'question', 'questions', 'answer', 'response', 'topic',
+  'people', 'person', 'thing', 'things', 'something', 'everything', 'someone', 'everyone', 'other',
+  'really', 'actually', 'opinion', 'think', 'heard', 'talk', 'talked', 'said', 'told', 'asked', 'agreed',
+  'need', 'needed', 'want', 'wanted', 'help', 'good', 'great', 'best', 'much', 'because', 'however',
+  'therefore', 'thus', 'example', 'beneficial', 'important', 'project', 'develop', 'recommend', 'know',
+  'picture', 'photo', 'scene', 'prompt', 'paragraph', 'sentence', 'writing', 'speaking', 'regarding',
+  'your', 'before', 'after', 'here', 'over', 'under', 'through', 'during', 'welcome', 'hello', 'thanks',
+  'thank', 'please', 'sure', 'okay', 'yeah', 'right', 'look', 'looks', 'looking', 'make', 'made', 'well',
+  'first', 'last', 'next', 'only', 'both', 'same', 'most', 'find', 'give', 'take', 'come', 'came'
 ]);
 
 function tokenizeWords(text) {
@@ -289,16 +299,26 @@ function analyzeLinguistics(text, referenceText = '') {
   const repetitions = (lower.match(/\b([a-z']{2,})\s+\1\b/g) || []).length;
   const restarts = (lower.match(/\b(i mean|wait|sorry|no wait|let me)\b/g) || []).length + (trimmed.match(/--|(\.\.\.)/g) || []).length;
 
-  // Relevance check against prompt + imageDescription
+  // Relevance check against prompt + imageDescription/conversation context
+  const userContentTokens = [...uniqueTokens].filter((w) => w.length >= 4 && !STOP_WORDS.has(w));
   const refTokens = [...new Set(tokenizeWords(referenceText).filter((w) => w.length >= 4 && !STOP_WORDS.has(w)))];
   let relevanceHits = 0;
   for (const rw of refTokens) {
     const stem = rw.slice(0, 5);
-    if ([...uniqueTokens].some((uw) => uw.startsWith(stem) || levenshtein(uw, rw) <= 1)) {
+    const matched = userContentTokens.some((uw) => {
+      if (uw === rw) return true;
+      if (rw.length >= 5 && uw.length >= 5 && uw.startsWith(stem)) return true;
+      if (rw.length >= 6 && uw.length >= 6 && levenshtein(uw, rw) <= 1) return true;
+      return false;
+    });
+    if (matched) {
       relevanceHits += 1;
     }
   }
-  const relevanceRatio = refTokens.length > 0 ? Math.min(1, relevanceHits / Math.min(6, Math.max(2, refTokens.length * 0.35))) : 0.85;
+  const refTokenCount = refTokens.length;
+  const relevanceRatio = refTokenCount > 0
+    ? Math.min(1, relevanceHits / Math.min(5, Math.max(2, Math.round(refTokenCount * 0.22))))
+    : 0.85;
 
   return {
     wordCount,
@@ -315,6 +335,8 @@ function analyzeLinguistics(text, referenceText = '') {
     fillers,
     repetitions,
     restarts,
+    relevanceHits,
+    refTokenCount,
     relevanceRatio
   };
 }
@@ -501,22 +523,42 @@ export async function evaluateWritingSmart({
   const lengthFactor = Math.min(1.08, analysis.wordCount / targetWords);
   const lexicalDiversityPct = Math.round(analysis.lexicalDiversity * 100);
   const punctBonus = (analysis.hasEndPunct ? 6 : -8) + (analysis.capitalStart ? 4 : -6) + (analysis.hasInternalPunct ? 4 : 0);
-  const sentenceBalance = analysis.avgSentenceLen >= 9 && analysis.avgSentenceLen <= 25 ? 12 : 4;
+  const isRunOn = analysis.wordCount >= 35 && analysis.avgSentenceLen > 38;
+  const sentenceBalance = isRunOn ? -18 : (analysis.avgSentenceLen >= 9 && analysis.avgSentenceLen <= 25 ? 12 : 4);
+  const isOffTopic = analysis.refTokenCount >= 3 && (
+    analysis.relevanceHits === 0 ||
+    (analysis.refTokenCount >= 6 && analysis.relevanceHits <= 1)
+  );
+  const isWeakTopic = !isOffTopic && analysis.refTokenCount >= 3 && analysis.relevanceRatio < 0.35;
 
-  // 1. Content: relevance, style, development, effect on reader
-  const contentRaw = 46 + (analysis.wordCount >= minWords ? 36 : (analysis.wordCount / minWords) * 30) + analysis.relevanceRatio * 48 + Math.min(18, lengthFactor * 16);
+  // 1. Content: requires actual topic relevance (off-topic templates must score low even if long)
+  const contentRaw = 24 + (analysis.wordCount >= minWords ? 26 : (analysis.wordCount / minWords) * 20) + analysis.relevanceRatio * 82 + Math.min(18, lengthFactor * 16);
   // 2. Discourse Coherence: clarity, cohesion, progression, structure (writing only)
-  const coherenceRaw = 48 + lengthFactor * 42 + Math.min(30, analysis.connectors.length * 11) + (analysis.sentenceCount >= 3 ? 14 : 4) + sentenceBalance;
+  const coherenceRaw = 48 + lengthFactor * 40 + Math.min(28, analysis.connectors.length * 10) + (analysis.sentenceCount >= 3 ? 14 : -4) + sentenceBalance;
   // 3. Lexis: diversity, sophistication, word choice/formation, spelling (writing only)
-  const lexisRaw = 54 + Math.min(44, analysis.lexicalDiversity * 58) + Math.min(34, analysis.advancedWords.length * 7) + lengthFactor * 16 - lt.spellingErrors * 7;
+  const lexisRaw = 52 + Math.min(44, analysis.lexicalDiversity * 58) + Math.min(34, analysis.advancedWords.length * 7) + lengthFactor * 16 - lt.spellingErrors * 7;
   // 4. Grammar: complexity, accuracy, punctuation (writing only)
-  const grammarBase = Math.max(35, 134 - gramDensity * 20 - lt.punctuationErrors * 5 + Math.min(18, analysis.complexMarkers * 5) + punctBonus);
+  const grammarBase = Math.max(30, 134 - gramDensity * 20 - lt.punctuationErrors * 5 + Math.min(18, analysis.complexMarkers * 5) + punctBonus - (isRunOn ? 18 : 0));
 
-  const content = roundDetScore(Math.min(155, Math.max(25, contentRaw)));
-  const discourseCoherence = roundDetScore(Math.min(155, Math.max(25, coherenceRaw)));
-  const lexis = roundDetScore(Math.min(155, Math.max(25, lexisRaw)));
-  const grammar = roundDetScore(Math.min(155, Math.max(25, grammarBase * (0.68 + 0.32 * Math.min(1, lengthFactor)))));
-  const estimatedScore = roundDetScore((content + discourseCoherence + lexis + grammar) / 4);
+  let content = roundDetScore(Math.min(155, Math.max(20, contentRaw)));
+  let discourseCoherence = roundDetScore(Math.min(155, Math.max(25, coherenceRaw)));
+  let lexis = roundDetScore(Math.min(155, Math.max(25, lexisRaw)));
+  let grammar = roundDetScore(Math.min(155, Math.max(25, grammarBase * (0.68 + 0.32 * Math.min(1, lengthFactor)))));
+
+  if (isOffTopic) {
+    content = Math.min(content, 35);
+    discourseCoherence = Math.min(discourseCoherence, 75);
+    lexis = Math.min(lexis, 85);
+  } else if (isWeakTopic) {
+    content = Math.min(content, 70);
+  }
+
+  let estimatedScore = roundDetScore((content + discourseCoherence + lexis + grammar) / 4);
+  if (isOffTopic) {
+    estimatedScore = Math.min(estimatedScore, 55);
+  } else if (isWeakTopic) {
+    estimatedScore = Math.min(estimatedScore, 85);
+  }
 
   const corrections = lt.matches
     .filter((m) => m.corrected)
@@ -534,6 +576,26 @@ export async function evaluateWritingSmart({
     : '';
 
   const tips = [];
+  if (isOffTopic) {
+    tips.push(
+      lang === 'uz'
+        ? '⚠️ Mavzudan chetga chiqilgan (Off-topic): javobda suhbat, rasm yoki savolning aniq tafsilotlari yo‘q — shablon yozish ballni keskin pasaytiradi.'
+        : '⚠️ Off-topic response: your answer does not reference key details from the conversation, photo, or prompt.'
+    );
+  } else if (isWeakTopic) {
+    tips.push(
+      lang === 'uz'
+        ? 'Content (mavzuga moslik): suhbat yoki savoldagi aniq nomlar, faktlar va qarorlarni ko‘proq kiriting.'
+        : 'Content relevance: include more specific facts, names, and key points from the conversation or prompt.'
+    );
+  }
+  if (isRunOn) {
+    tips.push(
+      lang === 'uz'
+        ? `Gap tuzilishi (Run-on): ${analysis.wordCount} ta so‘zni bitta uzun gap qilib yozgansiz — kamida 3–4 ta alohida gapga (nuqta va bosh harf bilan) bo‘ling.`
+        : `Sentence boundaries: ${analysis.wordCount} words were written without periods — split ideas into 3–4 clear punctuated sentences.`
+    );
+  }
   if (analysis.wordCount < targetWords) {
     tips.push(
       lang === 'uz'
@@ -575,13 +637,17 @@ export async function evaluateWritingSmart({
     );
   }
 
+  const offTopicWarn = isOffTopic
+    ? (lang === 'uz' ? '⚠️ Mavzudan chetga chiqilgan (Off-topic)! ' : '⚠️ Off-topic response! ')
+    : (isWeakTopic ? (lang === 'uz' ? '⚠️ Mavzu tafsilotlari yetarli emas. ' : '⚠️ Weak topic relevance. ') : '');
+
   const ltBadgeText = lt.ok
     ? (lang === 'uz'
-      ? `Writing tahlili (DET 4 mezon): ${analysis.wordCount} so‘z · imlo: ${lt.spellingErrors}, tinish/grammatika: ${lt.grammarErrors + lt.punctuationErrors}, xilma-xillik: ${lexicalDiversityPct}%.`
-      : `Writing rubric check: ${analysis.wordCount} words · spelling: ${lt.spellingErrors}, grammar/punct: ${lt.grammarErrors + lt.punctuationErrors}, lexical diversity: ${lexicalDiversityPct}%.`)
+      ? `${offTopicWarn}Writing tahlili (DET 4 mezon): ${analysis.wordCount} so‘z · imlo: ${lt.spellingErrors}, tinish/grammatika: ${lt.grammarErrors + lt.punctuationErrors}, xilma-xillik: ${lexicalDiversityPct}%.`
+      : `${offTopicWarn}Writing rubric check: ${analysis.wordCount} words · spelling: ${lt.spellingErrors}, grammar/punct: ${lt.grammarErrors + lt.punctuationErrors}, lexical diversity: ${lexicalDiversityPct}%.`)
     : (lang === 'uz'
-      ? `Oflayn Writing tahlili: ${analysis.wordCount} ta so‘z, ${analysis.sentenceCount} ta gap, lug‘at xilma-xilligi ${lexicalDiversityPct}%.`
-      : `Offline Writing rubric: ${analysis.wordCount} words across ${analysis.sentenceCount} sentences (${lexicalDiversityPct}% lexical diversity).`);
+      ? `${offTopicWarn}Oflayn Writing tahlili: ${analysis.wordCount} ta so‘z, ${analysis.sentenceCount} ta gap, lug‘at xilma-xilligi ${lexicalDiversityPct}%.`
+      : `${offTopicWarn}Offline Writing rubric: ${analysis.wordCount} words across ${analysis.sentenceCount} sentences (${lexicalDiversityPct}% lexical diversity).`);
 
   return {
     estimatedScore,
@@ -760,11 +826,16 @@ export async function evaluateSpeakingSmart({
   // Spoken grammar ignores writing-only spelling/punctuation warnings
   const spokenGramErrors = lt.matches.filter((m) => m.ruleCategory === 'grammar');
   const gramErrorDensity = (spokenGramErrors.length / Math.max(12, wordCount)) * 20;
+  const isSpkOffTopic = analysis.refTokenCount >= 3 && (
+    analysis.relevanceHits === 0 ||
+    (analysis.refTokenCount >= 6 && analysis.relevanceHits <= 1)
+  );
+  const isSpkWeakTopic = !isSpkOffTopic && analysis.refTokenCount >= 3 && analysis.relevanceRatio < 0.35;
 
   // 1. Content: relevance, style, development, effect on listener
-  const content = roundDetScore(Math.min(155, 52 + timeFactor * 44 + analysis.relevanceRatio * 54));
+  let content = roundDetScore(Math.min(155, Math.max(20, 28 + timeFactor * 40 + analysis.relevanceRatio * 82)));
   // 2. Lexis: diversity, sophistication, word choice/formation (no spelling penalty in speaking)
-  const lexis = roundDetScore(Math.min(155, 56 + Math.min(44, analysis.lexicalDiversity * 56) + Math.min(34, analysis.advancedWords.length * 8) + timeFactor * 20));
+  let lexis = roundDetScore(Math.min(155, 56 + Math.min(44, analysis.lexicalDiversity * 56) + Math.min(34, analysis.advancedWords.length * 8) + timeFactor * 20));
   // 3. Grammar: complexity & accuracy (no punctuation penalty in speaking)
   const grammar = roundDetScore(Math.min(155, Math.max(40, 138 - gramErrorDensity * 20 + Math.min(16, analysis.complexMarkers * 5))));
   // 4. Fluency: speed, pauses, fillers, repetition, starting/stopping
@@ -772,9 +843,27 @@ export async function evaluateSpeakingSmart({
   const fluency = roundDetScore(Math.min(155, Math.max(35, paceScore * 0.55 + (50 + timeFactor * 90) * 0.45 - disfluencyPenalty)));
   // 5. Pronunciation: intelligibility proxy, stress/intonation/fluency alignment
   const pronunciation = roundDetScore((fluency * 0.58 + grammar * 0.27 + content * 0.15));
-  const estimatedScore = roundDetScore((content + lexis + grammar + fluency + pronunciation) / 5);
+  if (isSpkOffTopic) {
+    content = Math.min(content, 40);
+    lexis = Math.min(lexis, 90);
+  } else if (isSpkWeakTopic) {
+    content = Math.min(content, 75);
+  }
+  let estimatedScore = roundDetScore((content + lexis + grammar + fluency + pronunciation) / 5);
+  if (isSpkOffTopic) {
+    estimatedScore = Math.min(estimatedScore, 60);
+  } else if (isSpkWeakTopic) {
+    estimatedScore = Math.min(estimatedScore, 90);
+  }
 
   const tips = [];
+  if (isSpkOffTopic) {
+    tips.push(
+      lang === 'uz'
+        ? '⚠️ Mavzudan chetga chiqilgan (Off-topic): nutqingiz savol yoki rasm mazmuniga mos kelmadi.'
+        : '⚠️ Off-topic response: your spoken answer did not address the prompt or image details.'
+    );
+  }
   if (wpm > 0 && wpm < 95) {
     tips.push(lang === 'uz' ? `Fluency (tezlik ${wpm} WPM): pauzalarni qisqartirib, 110–150 WPM da ravon gapiring.` : `Fluency (${wpm} WPM): reduce long pauses and aim for 110–150 WPM.`);
   }

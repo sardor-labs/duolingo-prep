@@ -1276,6 +1276,14 @@ export async function gradeAnyItem({ item, answer, settings = {} }) {
   if (type === 'interactive_listening') {
     const turnChoices = answer?.turnChoices || [];
     const summaryText = answer?.summaryText || '';
+    const usedTurnCount = Number(answer?.expectedTurns) > 0 ? Number(answer.expectedTurns) : (item.turns || []).length;
+    const shownTurns = (item.turns || []).slice(0, usedTurnCount);
+    const conversationContext = [
+      item.scenario,
+      item.scenarioAudio,
+      ...shownTurns.flatMap((t) => [t.audioText, t.correct]),
+      item.closingAudio
+    ].filter(Boolean).join(' ');
     let aiSummaryEval = null;
     let summaryDetScore = null;
 
@@ -1288,6 +1296,7 @@ export async function gradeAnyItem({ item, answer, settings = {} }) {
             taskType: 'Interactive Listening Summary',
             prompt: item.summaryPrompt,
             userResponse: summaryText,
+            imageDescription: conversationContext,
             wordCount: countWords(summaryText),
             feedbackLang: lang
           });
@@ -1297,6 +1306,7 @@ export async function gradeAnyItem({ item, answer, settings = {} }) {
             taskType: 'interactive_listening',
             prompt: item.summaryPrompt,
             userResponse: summaryText,
+            imageDescription: conversationContext,
             lang
           });
           summaryDetScore = aiSummaryEval.estimatedScore;
@@ -1306,6 +1316,7 @@ export async function gradeAnyItem({ item, answer, settings = {} }) {
           taskType: 'interactive_listening',
           prompt: item.summaryPrompt,
           userResponse: summaryText,
+          imageDescription: conversationContext,
           lang
         });
         summaryDetScore = aiSummaryEval.estimatedScore;
