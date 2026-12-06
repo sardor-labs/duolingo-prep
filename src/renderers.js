@@ -1,5 +1,6 @@
 import { getSceneById, renderSceneMedia } from './scenes.js';
 import { speakText, stopSpeaking, unlockSpeech, AudioRecorder } from './speech.js';
+import { playCorrectSound, playWrongSound } from './sounds.js';
 import {
   countWords,
   gradeReadSelect,
@@ -608,6 +609,7 @@ export function mountQuestionRenderer(container, item, options = {}) {
   // 7. INTERACTIVE LISTENING
   else if (type === 'interactive_listening') {
     let turnIdx = 0;
+    let turnChecked = false;
     const turnChoices = [];
     let summaryText = '';
     let playsCurrent = 0;
@@ -625,28 +627,50 @@ export function mountQuestionRenderer(container, item, options = {}) {
 
       const turns = item.turns || [];
       const inSummary = turnIdx >= turns.length;
+      onSubmitReady?.(inSummary);
 
-      const historyBubbles = turns.slice(0, Math.min(turnIdx + (inSummary ? 0 : 1), turns.length)).map((tItem, idx) => {
+      const shownTurnCount = inSummary ? turns.length : Math.min(turnIdx + 1, turns.length);
+      const historyBubbles = turns.slice(0, shownTurnCount).map((tItem, idx) => {
+        const isAnswered = idx < turnIdx || (idx === turnIdx && turnChecked) || inSummary;
         const chosen = turnChoices[idx];
-        const peerLine = idx < turnIdx || inSummary
+        const ok = chosen !== undefined && chosen === tItem.correct;
+        const peerLine = isAnswered
           ? escapeHtml(tItem.audioText)
           : (lang === 'uz' ? '🔊 Audioni tinglang va mos javobni tanlang' : '🔊 Listen to the audio clip and choose the best response');
+        let userBubble = '';
+        if (isAnswered && chosen !== undefined) {
+          userBubble = ok
+            ? `
+              <div class="il-bubble you ok">
+                <div class="il-speaker-label">✓ ${lang === 'uz' ? 'Siz (To‘g‘ri)' : 'You (Correct)'}</div>
+                <div>${escapeHtml(chosen)}</div>
+              </div>
+            `
+            : `
+              <div class="il-bubble you bad">
+                <div class="il-speaker-label">✕ ${lang === 'uz' ? 'Siz (Noto‘g‘ri)' : 'You (Incorrect)'}</div>
+                <div class="il-bubble-strike">${escapeHtml(chosen)}</div>
+                <div class="il-bubble-best">
+                  <strong>${lang === 'uz' ? 'To‘g‘ri javob:' : 'Best Answer:'}</strong> ${escapeHtml(tItem.correct)}
+                </div>
+              </div>
+            `;
+        }
         return `
           <div class="il-bubble peer">
             <div class="il-speaker-label">${escapeHtml(item.peerName || 'Speaker')}</div>
             <div>${peerLine}</div>
           </div>
-          ${chosen ? `
-            <div class="il-bubble you">
-              <div class="il-speaker-label">${lang === 'uz' ? 'Siz' : 'You'}</div>
-              <div>${escapeHtml(chosen)}</div>
-            </div>
-          ` : ''}
+          ${userBubble}
         `;
       }).join('');
 
       if (!inSummary) {
         const currentTurn = turns[turnIdx];
+        const chosenNow = turnChoices[turnIdx];
+        const isRightNow = turnChecked && chosenNow === currentTurn.correct;
+        const isLastTurn = turnIdx + 1 >= turns.length;
+
         container.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span class="tag tag-listening">Turn ${turnIdx + 1} of ${turns.length}</span>
@@ -654,105 +678,162 @@ export function mountQuestionRenderer(container, item, options = {}) {
           <h3 class="det-q-prompt">Interactive Listening</h3>
           <p class="det-q-hint">${escapeHtml(item.scenario)}</p>
           <div class="il-chat" id="il-chat">${historyBubbles}</div>
-          <div class="audio-box" style="padding:14px 18px;margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <button type="button" id="il-play" class="audio-play-btn" style="width:44px;height:44px;font-size:18px;">▶</button>
-              <div>
-                <div id="il-status" style="font-weight:700;font-size:14px;">${lang === 'uz' ? 'Suhbatdosh gapini eshitish' : 'Play conversation turn'}</div>
-                <div id="il-plays" style="font-size:12px;color:var(--ink-muted);">Replays: <strong>${2 - playsCurrent}</strong></div>
+          ${!turnChecked ? `
+            <div class="audio-box" style="padding:14px 18px;margin-bottom:14px;">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <button type="button" id="il-play" class="audio-play-btn" style="width:44px;height:44px;font-size:18px;">▶</button>
+                <div>
+                  <div id="il-status" style="font-weight:700;font-size:14px;">${lang === 'uz' ? 'Suhbatdosh gapini eshitish' : 'Play conversation turn'}</div>
+                  <div id="il-plays" style="font-size:12px;color:var(--ink-muted);">Replays: <strong>${2 - playsCurrent}</strong></div>
+                </div>
               </div>
+              <div id="il-eq" class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
             </div>
-            <div id="il-eq" class="eq-bars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
-          </div>
+          ` : ''}
           <div>
-            ${currentTurn.options.map((opt, i) => `
-              <button type="button" class="ir-option-card ${turnChoices[turnIdx] === opt ? 'selected' : ''}" data-il-opt="${i}">${escapeHtml(opt)}</button>
-            `).join('')}
+            ${currentTurn.options.map((opt, i) => {
+              let optCls = '';
+              let prefix = '';
+              if (turnChecked) {
+                if (opt === currentTurn.correct) {
+                  optCls = 'il-opt-correct';
+                  prefix = '✓ ';
+                } else if (opt === chosenNow) {
+                  optCls = 'il-opt-wrong';
+                  prefix = '✕ ';
+                }
+              } else if (chosenNow === opt) {
+                optCls = 'selected';
+              }
+              return `<button type="button" class="ir-option-card ${optCls}" data-il-opt="${i}" ${turnChecked ? 'disabled' : ''}>${prefix}${escapeHtml(opt)}</button>`;
+            }).join('')}
           </div>
+          ${turnChecked ? `
+            <div class="il-turn-feedback ${isRightNow ? 'ok' : 'bad'}">
+              <div>
+                <div class="il-turn-fb-title">
+                  ${isRightNow
+                    ? (lang === 'uz' ? '✅ To‘g‘ri javob!' : '✅ Correct answer!')
+                    : (lang === 'uz' ? '❌ Noto‘g‘ri javob!' : '❌ Incorrect answer!')}
+                </div>
+                ${!isRightNow ? `
+                  <div class="il-turn-fb-best">
+                    <strong>${lang === 'uz' ? 'To‘g‘ri javob:' : 'Best answer:'}</strong> ${escapeHtml(currentTurn.correct)}
+                  </div>
+                ` : ''}
+              </div>
+              <button type="button" id="il-next-turn" class="btn btn-primary btn-sm">
+                ${isLastTurn
+                  ? (lang === 'uz' ? 'Xulosa yozishga o‘tish →' : 'Continue to Summary →')
+                  : (lang === 'uz' ? 'Keyingi savol →' : 'Next Turn →')}
+              </button>
+            </div>
+          ` : ''}
         `;
 
-        const playBtn = container.querySelector('#il-play');
-        const statusEl = container.querySelector('#il-status');
-        const playsEl = container.querySelector('#il-plays');
-        const eq = container.querySelector('#il-eq');
-        let isTurnPlaying = false;
-        let turnDisposed = false;
-        invalidateTurn = () => { turnDisposed = true; };
+        const chatEl = container.querySelector('#il-chat');
+        if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
 
-        const syncTurnUi = () => {
-          if (disposed || turnDisposed) return;
-          const left = Math.max(0, 2 - playsCurrent);
-          playsEl.innerHTML = `Replays: <strong>${left}</strong>`;
-          playBtn.disabled = left <= 0 || isTurnPlaying;
-        };
+        if (!turnChecked) {
+          const playBtn = container.querySelector('#il-play');
+          const statusEl = container.querySelector('#il-status');
+          const playsEl = container.querySelector('#il-plays');
+          const eq = container.querySelector('#il-eq');
+          let isTurnPlaying = false;
+          let turnDisposed = false;
+          invalidateTurn = () => { turnDisposed = true; };
 
-        const playTurn = () => {
-          if (disposed || turnDisposed || playsCurrent >= 2 || isTurnPlaying) return;
-          let consumed = false;
-          isTurnPlaying = true;
-          statusEl.textContent = lang === 'uz' ? '⏳ Audio yuklanmoqda...' : '⏳ Starting audio...';
-          syncTurnUi();
+          const syncTurnUi = () => {
+            if (disposed || turnDisposed) return;
+            const left = Math.max(0, 2 - playsCurrent);
+            playsEl.innerHTML = `Replays: <strong>${left}</strong>`;
+            playBtn.disabled = left <= 0 || isTurnPlaying;
+          };
 
-          speakText(currentTurn.audioText, {
-            rate: settings.ttsRate || 1.0,
-            voiceName: settings.ttsVoice || '',
-            onStart: () => {
-              if (disposed || turnDisposed) return;
-              if (!consumed) {
-                consumed = true;
-                playsCurrent += 1;
+          const playTurn = () => {
+            if (disposed || turnDisposed || playsCurrent >= 2 || isTurnPlaying) return;
+            let consumed = false;
+            isTurnPlaying = true;
+            statusEl.textContent = lang === 'uz' ? '⏳ Audio yuklanmoqda...' : '⏳ Starting audio...';
+            syncTurnUi();
+
+            speakText(currentTurn.audioText, {
+              rate: settings.ttsRate || 1.0,
+              voiceName: settings.ttsVoice || '',
+              onStart: () => {
+                if (disposed || turnDisposed) return;
+                if (!consumed) {
+                  consumed = true;
+                  playsCurrent += 1;
+                }
+                statusEl.textContent = lang === 'uz' ? '🔊 Eshiting...' : '🔊 Playing audio...';
+                eq.classList.add('playing');
+                syncTurnUi();
+              },
+              onEnd: () => {
+                if (disposed || turnDisposed) return;
+                isTurnPlaying = false;
+                eq.classList.remove('playing');
+                statusEl.textContent = lang === 'uz' ? 'Suhbatdosh gapini eshitish' : 'Play conversation turn';
+                syncTurnUi();
+              },
+              onError: () => {
+                if (disposed || turnDisposed) return;
+                isTurnPlaying = false;
+                eq.classList.remove('playing');
+                statusEl.textContent = lang === 'uz' ? '👆 Eshitish uchun ▶ tugmasini bosing' : '👆 Click ▶ to play audio';
+                syncTurnUi();
               }
-              statusEl.textContent = lang === 'uz' ? '🔊 Eshiting...' : '🔊 Playing audio...';
-              eq.classList.add('playing');
-              syncTurnUi();
-            },
-            onEnd: () => {
-              if (disposed || turnDisposed) return;
-              isTurnPlaying = false;
-              eq.classList.remove('playing');
-              statusEl.textContent = lang === 'uz' ? 'Suhbatdosh gapini eshitish' : 'Play conversation turn';
-              syncTurnUi();
-            },
-            onError: () => {
-              if (disposed || turnDisposed) return;
-              isTurnPlaying = false;
-              eq.classList.remove('playing');
-              statusEl.textContent = lang === 'uz' ? '👆 Eshitish uchun ▶ tugmasini bosing' : '👆 Click ▶ to play audio';
-              syncTurnUi();
-            }
+            });
+          };
+          playBtn?.addEventListener('click', () => {
+            unlockSpeech();
+            playTurn();
           });
-        };
-        playBtn.addEventListener('click', () => {
-          unlockSpeech();
-          playTurn();
-        });
-        activeAutoTimer = setTimeout(() => playTurn(), 160);
+          activeAutoTimer = setTimeout(() => playTurn(), 160);
 
-        container.querySelectorAll('[data-il-opt]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            turnDisposed = true;
-            if (activeAutoTimer) {
-              clearTimeout(activeAutoTimer);
-              activeAutoTimer = null;
-            }
+          container.querySelectorAll('[data-il-opt]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              if (turnChecked) return;
+              turnDisposed = true;
+              if (activeAutoTimer) {
+                clearTimeout(activeAutoTimer);
+                activeAutoTimer = null;
+              }
+              unlockSpeech();
+              stopSpeaking();
+              const chosen = currentTurn.options[Number(btn.dataset.ilOpt)];
+              turnChoices[turnIdx] = chosen;
+              turnChecked = true;
+              const soundOn = settings.soundEffects !== false;
+              if (chosen === currentTurn.correct) playCorrectSound(soundOn);
+              else playWrongSound(soundOn);
+              renderIL();
+            });
+          });
+        } else {
+          invalidateTurn = () => {};
+          container.querySelector('#il-next-turn')?.addEventListener('click', () => {
             unlockSpeech();
             stopSpeaking();
-            turnChoices[turnIdx] = currentTurn.options[Number(btn.dataset.ilOpt)];
+            turnChecked = false;
             turnIdx += 1;
             playsCurrent = 0;
             renderIL();
           });
-        });
+        }
       } else {
         invalidateTurn = () => {};
         container.innerHTML = `
           <span class="tag tag-writing">Final Step — Summarize (75s)</span>
           <h3 class="det-q-prompt" style="margin-top:8px;">Summarize the Conversation</h3>
           <p class="det-q-hint">${escapeHtml(item.summaryPrompt)}</p>
-          <div class="il-chat" style="max-height:200px;">${historyBubbles}</div>
+          <div class="il-chat" id="il-chat" style="max-height:220px;">${historyBubbles}</div>
           <textarea id="il-summary" class="det-textarea" style="min-height:130px;" placeholder="${lang === 'uz' ? 'Suhbat mazmunini qisqacha yozing...' : 'Summarize what was discussed and decided...'}">${escapeHtml(summaryText)}</textarea>
           <div class="word-counter"><span id="il-wc">${countWords(summaryText)} words</span></div>
         `;
+        const chatEl = container.querySelector('#il-chat');
+        if (chatEl) chatEl.scrollTop = chatEl.scrollHeight;
         const ta = container.querySelector('#il-summary');
         const wc = container.querySelector('#il-wc');
         ta.addEventListener('input', () => {
@@ -1758,8 +1839,12 @@ export function renderFeedbackCard({ item, result, lang = 'uz', onSaveMistake })
       <div style="margin:12px 0;">
         <div style="font-weight:800;margin-bottom:8px;">${result.hits}/${result.totalTurns} ${lang === 'uz' ? 'dialog javobi to‘g‘ri' : 'conversation turns matched'}</div>
         ${(result.turnDetails || []).map((d, i) => `
-          <div style="font-size:13px;padding:6px 10px;border-radius:8px;background:var(--bg);margin-bottom:5px;">
-            ${d.ok ? '✅' : '❌'} <strong>Turn ${i + 1}:</strong> ${escapeHtml(d.expected)}
+          <div style="font-size:13px;padding:8px 10px;border-radius:8px;background:var(--bg);margin-bottom:6px;">
+            ${d.ok
+              ? `<div>✅ <strong>Turn ${i + 1}:</strong> ${escapeHtml(d.expected)}</div>`
+              : `<div>❌ <strong>Turn ${i + 1} (${lang === 'uz' ? 'siz tanlagan' : 'your choice'}):</strong> <span style="text-decoration:line-through;color:#B91C1C;">${escapeHtml(d.got || '(none)')}</span></div>
+                 <div style="margin-top:4px;color:#15803D;"><strong>✓ ${lang === 'uz' ? 'To‘g‘ri javob:' : 'Best answer:'}</strong> ${escapeHtml(d.expected)}</div>`
+            }
           </div>
         `).join('')}
       </div>
