@@ -26,6 +26,7 @@ import {
 } from './questions-bank.js';
 import { scoreToIelts, scoreToCefr, nextAdaptiveDifficulty, estimateAbilityIRT, roundDetScore } from './scoring.js';
 import { GEMINI_MODELS, testConnection, generateQuestion, generateReadSelectBatch } from './gemini.js';
+import { generateInfiniteQuestion, prefetchPhotoUrl } from './infinite-gen.js';
 import { getEnglishVoices, speakText, stopSpeaking, unlockSpeech } from './speech.js';
 import { playCorrectSound, playPartialSound, playWrongSound, playCompleteSound, playTimeoutSound, playTapSound } from './sounds.js';
 import {
@@ -3181,13 +3182,28 @@ function startPracticeSession(typeId, useAi) {
 
   const prefetchAiItem = (idx, diff) => {
     const s = loadState().settings;
-    if (!useAi || !s.apiKey || idx >= totalItems || typeId === 'read_select') {
+    if (idx >= totalItems || typeId === 'read_select') {
       prefetchedNext = null;
+      return;
+    }
+    if (useAi && s.apiKey) {
+      prefetchedNext = {
+        index: idx,
+        promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: typeId, difficulty: diff }).catch(() => null)
+      };
       return;
     }
     prefetchedNext = {
       index: idx,
-      promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: typeId, difficulty: diff }).catch(() => null)
+      promise: generateInfiniteQuestion({
+        type: typeId,
+        difficulty: diff,
+        seenIds,
+        usedIds
+      }).then((nextItem) => {
+        if (nextItem?.photoUrl) prefetchPhotoUrl(nextItem.photoUrl);
+        return nextItem;
+      }).catch(() => null)
     };
   };
 
@@ -3370,17 +3386,45 @@ function startPracticeSession(typeId, useAi) {
         }
       }
     } else {
-      item = pickQuestionFromBank(typeId, currentDiff, usedIds, {
-        seenIds,
-        preferReal: typeId === 'read_select' ? polaritySchedule[currentIndex] : null
-      });
+      if (prefetchedNext && prefetchedNext.index === currentIndex) {
+        item = await prefetchedNext.promise;
+      }
+      if (!item) {
+        const isLiveAsyncType = ['write_photo', 'speak_photo', 'read_complete', 'fill_blanks', 'listen_type', 'read_aloud', 'interactive_reading'].includes(typeId);
+        if (isLiveAsyncType && cardEl) {
+          cardEl.innerHTML = `
+            <div style="text-align:center;padding:32px 12px;">
+              <div style="font-size:30px;margin-bottom:8px;">✨</div>
+              <div style="font-weight:800;color:var(--ink-muted);">${lang === 'uz' ? 'Yangi savol yuklanmoqda...' : 'Loading fresh prompt...'}</div>
+            </div>
+          `;
+        }
+        try {
+          item = await generateInfiniteQuestion({
+            type: typeId,
+            difficulty: currentDiff,
+            seenIds,
+            usedIds,
+            preferReal: typeId === 'read_select' ? polaritySchedule[currentIndex] : null
+          });
+        } catch {
+          item = null;
+        }
+      }
+      if (!item) {
+        item = pickQuestionFromBank(typeId, currentDiff, usedIds, {
+          seenIds,
+          preferReal: typeId === 'read_select' ? polaritySchedule[currentIndex] : null
+        });
+      }
     }
 
     if (aborted) return;
+    if (item?.photoUrl) prefetchPhotoUrl(item.photoUrl);
     usedIds.add(item.id);
     if (!item.isAiGenerated) {
       seenIds.add(item.id);
-      markSeenIds(typeId, [item.id], maxKeep);
+      markSeenIds(typeId, [item.id], Math.max(maxKeep, 400));
     }
     if (typeId === 'read_select' && item.word) {
       recordRecentReadSelectWords([item.word]);

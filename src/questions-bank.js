@@ -1189,6 +1189,411 @@ const INTERACTIVE_LISTENING_BANK = [
     ],
     closingAudio: 'Great meeting you! Safe travels to the spring robotics competition, and keep us posted on the April workshop.',
     summaryPrompt: 'Summarize your budget meeting with Jordan, mentioning what expenses are covered and what your club agreed to do in return.'
+  },
+  {
+    id: 'il6',
+    difficulty: 2,
+    scenario: 'You are meeting a career advisor, Hannah, at the university Career Center to review your summer internship resume.',
+    scenarioAudio: 'You are visiting career advisor Hannah before Friday’s engineering internship fair. You want feedback on trimming your two-page resume down to one page and deciding how to list your part-time bookstore job alongside technical coursework projects.',
+    scenarioQuestions: [
+      {
+        question: 'Who are you meeting at the Career Center?',
+        prefix: 'I am meeting my career advisor,',
+        suffix: '.',
+        expectedKeywords: ['hannah', 'advisor']
+      },
+      {
+        question: 'What length should your internship resume be?',
+        prefix: 'Hannah recommends keeping my resume to',
+        suffix: 'page.',
+        expectedKeywords: ['one', '1', 'single']
+      },
+      {
+        question: 'Why are you updating your resume this week?',
+        prefix: 'I am preparing for Friday’s',
+        suffix: 'fair.',
+        expectedKeywords: ['internship', 'engineering', 'career', 'job']
+      }
+    ],
+    peerName: 'Hannah (Career Advisor)',
+    turns: [
+      {
+        audioText: 'Welcome in! Thanks for bringing a printed draft. What kind of internships are you applying to on Friday?',
+        options: [
+          'Hi Hannah! I am aiming for summer software engineering internships, so I brought my resume for review.',
+          'Hi! I actually came to pick up my graduation cap and gown ahead of next spring.',
+          'I already accepted a full-time accounting job, so I do not plan to attend the fair.',
+          'Actually, I wanted to drop off a library book that belongs to the engineering building.'
+        ],
+        correct: 'Hi Hannah! I am aiming for summer software engineering internships, so I brought my resume for review.'
+      },
+      {
+        audioText: 'Your course projects look solid, though hiring managers at career fairs prefer reading a crisp one-page resume rather than two pages.',
+        options: [
+          'That makes sense. Should I cut older high school clubs so my university projects fit on a single page?',
+          'Got it, so I should expand the layout to three pages to include every single lab report.',
+          'Thanks! In that case, I will remove all of my engineering coursework and keep only high school clubs.',
+          'Understood, so recruiters expect a two-page cover letter attached without a resume.'
+        ],
+        correct: 'That makes sense. Should I cut older high school clubs so my university projects fit on a single page?'
+      },
+      {
+        audioText: 'Exactly — trim the high school items and move your robotics and web app projects above your campus bookstore job.',
+        options: [
+          'Good idea! Should I still keep two short bullet points for the bookstore job to show teamwork and customer communication?',
+          'Should I delete the bookstore job completely even though it was my longest work experience?',
+          'Understood, I will place the bookstore cashier shifts right at the very top of page one.',
+          'Wait, should I list my high school sports awards above my software engineering projects?'
+        ],
+        correct: 'Good idea! Should I still keep two short bullet points for the bookstore job to show teamwork and customer communication?'
+      },
+      {
+        audioText: 'Yes, two concise bullet points highlighting reliability and communication work nicely without crowding your technical skills section.',
+        options: [
+          'Helpful tip! Should I also bring extra printed copies on heavier paper to hand out at the booths?',
+          'Got it, so I should avoid bringing any paper copies and only write my email on index cards.',
+          'Sounds good—should I attend the fair without uploading the updated resume to the career portal?',
+          'Makes sense! I will rewrite all the bullet points as a five-paragraph essay instead.'
+        ],
+        correct: 'Helpful tip! Should I also bring extra printed copies on heavier paper to hand out at the booths?'
+      },
+      {
+        audioText: 'Definitely bring about ten crisp copies in a folder and save the PDF version ready to upload after speaking with recruiters.',
+        options: [
+          'Thank you, Hannah! I will trim it to one page tonight and print ten fresh copies before Friday.',
+          'Great, I will wait until next week to start editing the two-page version.',
+          'Understood, I will hand out my unedited two-page draft and revise it next semester.',
+          'Thanks! I will ask the campus bookstore to print posters instead of standard sheets.'
+        ],
+        correct: 'Thank you, Hannah! I will trim it to one page tonight and print ten fresh copies before Friday.'
+      }
+    ],
+    closingAudio: 'Best of luck at Friday’s internship fair! Drop by again whenever you want to practice mock interviews.',
+    summaryPrompt: 'Summarize your meeting with Hannah, including how you will reorganize your resume and prepare for Friday’s fair.'
+  },
+  {
+    id: 'il7',
+    difficulty: 2,
+    scenario: 'You are calling the dormitory maintenance office to speak with a staff coordinator, Leo, about a leaking radiator pipe in your room.',
+    scenarioAudio: 'You live in North Hall Room 214 and noticed your radiator pipe started dripping water onto the windowsill early this morning. You are calling Leo at the campus housing maintenance desk to request a repair visit while you are in class tomorrow afternoon.',
+    scenarioQuestions: [
+      {
+        question: 'Which residence hall do you live in?',
+        prefix: 'I live in',
+        suffix: 'Room 214.',
+        expectedKeywords: ['north', 'hall']
+      },
+      {
+        question: 'What is the maintenance issue in your room?',
+        prefix: 'The radiator',
+        suffix: 'started leaking water.',
+        expectedKeywords: ['pipe', 'radiator', 'dripping', 'leaking']
+      },
+      {
+        question: 'When can the technician inspect the room?',
+        prefix: 'The technician can visit tomorrow',
+        suffix: '.',
+        expectedKeywords: ['afternoon', 'between', 'two', 'four']
+      }
+    ],
+    peerName: 'Leo (Maintenance)',
+    turns: [
+      {
+        audioText: 'Campus Housing Maintenance, this is Leo speaking. How can I help you today?',
+        options: [
+          'Hi Leo, I am in North Hall Room 214 and noticed my radiator pipe is dripping slowly onto the windowsill.',
+          'Hi Leo, I want to request an extra parking permit for the stadium visitor lot tonight.',
+          'Hello, could you tell me when the campus dining hall switches to dinner hours today?',
+          'Hi, I am calling to switch my meal plan to fewer weekly cafeteria swipes.'
+        ],
+        correct: 'Hi Leo, I am in North Hall Room 214 and noticed my radiator pipe is dripping slowly onto the windowsill.'
+      },
+      {
+        audioText: 'Thanks for reporting that promptly. Is the water spraying rapidly or just dripping slowly into a cup or towel?',
+        options: [
+          'Just a slow drip for now, and I placed a plastic bowl underneath so it does not soak the wooden sill.',
+          'It flooded the entire hallway downstairs already and knocked out the building elevator.',
+          'Actually, there is no water leaking—the room just needs a new desk lamp lightbulb.',
+          'I have not checked the room since last month because I live off campus.'
+        ],
+        correct: 'Just a slow drip for now, and I placed a plastic bowl underneath so it does not soak the wooden sill.'
+      },
+      {
+        audioText: 'Good thinking with the bowl. Our plumber can come by tomorrow between two and four p.m. — do you give permission to enter if you are in class?',
+        options: [
+          'Yes, you have my permission to enter between two and four while I am at my afternoon lecture.',
+          'No, please cancel the work order completely until summer break begins.',
+          'Actually, could the plumber visit at three o’clock in the morning instead?',
+          'I prefer waiting next month rather than giving entry permission tomorrow afternoon.'
+        ],
+        correct: 'Yes, you have my permission to enter between two and four while I am at my afternoon lecture.'
+      },
+      {
+        audioText: 'Noted — I added entry permission on ticket 408. Should our technician call your phone once the valve is tightened?',
+        options: [
+          'Either a quick text or email through the housing portal would be great, since I keep my phone silent in class.',
+          'No need to lock the door afterward—leave Room 214 wide open for the evening.',
+          'Please call me during my lecture every ten minutes even before arriving at North Hall.',
+          'Wait, so I need to come back from lecture and sign paper forms before two p.m.?'
+        ],
+        correct: 'Either a quick text or email through the housing portal would be great, since I keep my phone silent in class.'
+      },
+      {
+        audioText: 'We will send a completion email to your student inbox right after testing the heating valve. Anything else I can log for you?',
+        options: [
+          'That covers everything, Leo! Thanks for scheduling the repair so quickly.',
+          'Yes, please turn off the heat for the whole building until spring.',
+          'Actually, I forgot which residence hall I live in, so hold off on sending the plumber.',
+          'Could you move all my furniture into South Hall before tomorrow morning?'
+        ],
+        correct: 'That covers everything, Leo! Thanks for scheduling the repair so quickly.'
+      }
+    ],
+    closingAudio: 'Happy to help! You will see confirmation for ticket 408 in your student email tomorrow afternoon.',
+    summaryPrompt: 'Summarize your phone call with Leo, explaining the maintenance problem in North Hall and the repair arrangements made.'
+  },
+  {
+    id: 'il8',
+    difficulty: 4,
+    scenario: 'You are speaking with a graduate psychology researcher, Nina, about participating in a memory experiment for extra course credit.',
+    scenarioAudio: 'You are meeting graduate researcher Nina in the psychology building to sign up for a forty-five-minute visual memory study worth two extra credit points in your Introductory Psychology class. Participants cannot drink caffeine within three hours of the session.',
+    scenarioQuestions: [
+      {
+        question: 'How long does the psychology memory study take?',
+        prefix: 'The lab session lasts',
+        suffix: 'minutes.',
+        expectedKeywords: ['45', 'forty-five', 'forty']
+      },
+      {
+        question: 'What compensation do participants receive?',
+        prefix: 'Students earn two',
+        suffix: 'credit points.',
+        expectedKeywords: ['extra', 'course', 'psychology']
+      },
+      {
+        question: 'What must participants avoid beforehand?',
+        prefix: 'Participants should avoid drinking',
+        suffix: 'for three hours beforehand.',
+        expectedKeywords: ['caffeine', 'coffee', 'tea']
+      }
+    ],
+    peerName: 'Nina (Researcher)',
+    turns: [
+      {
+        audioText: 'Hi! Are you here to sign up for one of our visual memory study slots this week?',
+        options: [
+          'Yes! I saw the notice in my Introductory Psychology syllabus and wanted to check the requirements first.',
+          'Actually, I came to ask whether the cafeteria stays open after seven on Thursdays.',
+          'Hi Nina, I already completed all forty-five hours of volunteer teaching required this year.',
+          'No, I am searching for an advisor to approve my study abroad travel scholarship.'
+        ],
+        correct: 'Yes! I saw the notice in my Introductory Psychology syllabus and wanted to check the requirements first.'
+      },
+      {
+        audioText: 'Of course! It is a single forty-five-minute computer task measuring pattern recall, and it awards two extra credit points upon completion.',
+        options: [
+          'Two points would really help! Are there any eligibility rules or things I should avoid before coming to the lab?',
+          'Wait, so I have to stay overnight in the psychology building for forty-five hours straight?',
+          'Does completing the pattern task replace our final exam for the entire course?',
+          'Great, so the study pays a hundred dollars in cash instead of awarding course credit.'
+        ],
+        correct: 'Two points would really help! Are there any eligibility rules or things I should avoid before coming to the lab?'
+      },
+      {
+        audioText: 'Yes — because reaction times are sensitive, please avoid drinking coffee, tea, or energy drinks for at least three hours before your slot.',
+        options: [
+          'Good to know! If I book Thursday morning at ten, I will stick strictly to water until afterward.',
+          'No problem—I will drink two strong espressos right before stepping into the testing room.',
+          'Understood, so I should skip eating breakfast or drinking water for twenty-four hours.',
+          'Wait, does that mean afternoon appointments allow unlimited coffee before starting?'
+        ],
+        correct: 'Good to know! If I book Thursday morning at ten, I will stick strictly to water until afterward.'
+      },
+      {
+        audioText: 'Thursday at ten is open! Also bring your regular glasses or contacts if you wear them for reading, since screens sit at eye level.',
+        options: [
+          'I will bring my glasses for sure. How quickly are the extra credit points posted to my professor’s roster?',
+          'Got it, I will leave my prescription glasses at home so the screen looks blurry.',
+          'Thank you! Should I bring a personal laptop and install special statistical software first?',
+          'Okay, so I have to print my memory results and hand them to my instructor personally?'
+        ],
+        correct: 'I will bring my glasses for sure. How quickly are the extra credit points posted to my professor’s roster?'
+      },
+      {
+        audioText: 'Our lab uploads completion logs every Friday afternoon, so your professor will see the two credits by Friday evening.',
+        options: [
+          'Perfect, Nina! Please put me down for Thursday at ten and I will see you then.',
+          'Sounds good, I will show up Friday evening right as your team closes the lab.',
+          'Thanks! In that case, I will drink coffee before Thursday morning and cancel the slot.',
+          'Understood, I will remind my professor to wait until finals week before checking.'
+        ],
+        correct: 'Perfect, Nina! Please put me down for Thursday at ten and I will see you then.'
+      }
+    ],
+    closingAudio: 'You are confirmed for Thursday at ten a.m. in Room 312! Thank you for supporting our research.',
+    summaryPrompt: 'Summarize your conversation with Nina, covering the study’s duration, pre-session rules, and how extra credit is awarded.'
+  },
+  {
+    id: 'il9',
+    difficulty: 3,
+    scenario: 'You are calling the student health clinic receptionist, Omar, to reschedule an immunization appointment before campus clinic hours close.',
+    scenarioAudio: 'You originally booked a Tuesday flu vaccination at the Student Health Center, but your chemistry lab was unexpectedly moved to that afternoon. You are calling receptionist Omar to reschedule for Wednesday morning and confirm whether you need your student ID card and insurance details.',
+    scenarioQuestions: [
+      {
+        question: 'Why do you need to move your Tuesday appointment?',
+        prefix: 'My',
+        suffix: 'lab was moved to Tuesday afternoon.',
+        expectedKeywords: ['chemistry', 'lab']
+      },
+      {
+        question: 'Which morning slot is available instead?',
+        prefix: 'There is an opening on',
+        suffix: 'morning.',
+        expectedKeywords: ['wednesday', '9', 'nine']
+      },
+      {
+        question: 'What documents should you bring to the clinic?',
+        prefix: 'I should bring my student ID card and',
+        suffix: 'card.',
+        expectedKeywords: ['insurance', 'health']
+      }
+    ],
+    peerName: 'Omar (Clinic Receptionist)',
+    turns: [
+      {
+        audioText: 'Student Health Center, Omar speaking. Are you calling to book a new visit or adjust an existing appointment?',
+        options: [
+          'Hi Omar, I have a flu vaccine booked for Tuesday afternoon, but my chemistry lab moved and I need to reschedule.',
+          'Hi Omar, I want to renew my semester gymnasium locker rental before Friday.',
+          'Hello, could you ask the bookstore whether my biology textbook order arrived?',
+          'Hi, I am calling to schedule a campus tour for my younger sister next summer.'
+        ],
+        correct: 'Hi Omar, I have a flu vaccine booked for Tuesday afternoon, but my chemistry lab moved and I need to reschedule.'
+      },
+      {
+        audioText: 'No problem at all! Looking at Wednesday morning, a nurse has openings at nine-fifteen and ten-forty-five. Which works better?',
+        options: [
+          'Nine-fifteen on Wednesday morning would fit cleanly right before my eleven o’clock seminar.',
+          'Tuesday afternoon is still best since my chemistry lab runs on Wednesday nights.',
+          'Neither works—could I drop in unannounced at midnight on Saturday instead?',
+          'I prefer skipping the vaccination altogether since clinics never open in the morning.'
+        ],
+        correct: 'Nine-fifteen on Wednesday morning would fit cleanly right before my eleven o’clock seminar.'
+      },
+      {
+        audioText: 'I have moved you to Wednesday at nine-fifteen. Please arrive ten minutes early to complete a brief electronic consent check.',
+        options: [
+          'Will do! Besides my student ID card, do I also need to bring my insurance card or vaccination booklet?',
+          'Great, so arriving ten minutes after nine-fifteen should give me plenty of extra time.',
+          'Understood, I will fill out the paper consent form next week after receiving the vaccine.',
+          'Thanks! So student ID cards are not accepted at the front check-in kiosk?'
+        ],
+        correct: 'Will do! Besides my student ID card, do I also need to bring my insurance card or vaccination booklet?'
+      },
+      {
+        audioText: 'Just bring your physical student ID card plus your insurance card, and we can look up past campus vaccines digitally.',
+        options: [
+          'Awesome, both cards are already in my wallet. Also, is there a short waiting period after the shot?',
+          'Got it, I will leave both ID and insurance cards in my dorm room for safety.',
+          'Wait, do I need to bring a printed high school transcript to prove my address?',
+          'Okay, so the health clinic charges a late fee even when we reschedule ahead of time?'
+        ],
+        correct: 'Awesome, both cards are already in my wallet. Also, is there a short waiting period after the shot?'
+      },
+      {
+        audioText: 'Yes, the nurse asks students to relax in the lounge for fifteen minutes afterward just to make sure everything feels fine.',
+        options: [
+          'Good to know — I still have plenty of buffer before eleven. Thank you for helping me move it, Omar!',
+          'In that case, I will run straight out the door immediately without waiting at all.',
+          'Understood, I will arrive after ten-thirty so I can skip the chemistry lab too.',
+          'Thanks! Should I cancel Wednesday at nine-fifteen and keep my Tuesday afternoon slot?'
+        ],
+        correct: 'Good to know — I still have plenty of buffer before eleven. Thank you for helping me move it, Omar!'
+      }
+    ],
+    closingAudio: 'All set for Wednesday at nine-fifteen! Take care and see you at the clinic check-in desk.',
+    summaryPrompt: 'Summarize your call with Omar, mentioning why you rescheduled, your new appointment time, and what to bring.'
+  },
+  {
+    id: 'il10',
+    difficulty: 5,
+    scenario: 'You are meeting a gallery curator, Sofia, to confirm guidelines for submitting your photography series to the annual campus art exhibition.',
+    scenarioAudio: 'You are an undergraduate photographer meeting curator Sofia about entering your black-and-white architecture series into the annual Spring Student Showcase. Works are due unframed on archival paper by next Monday, alongside a short artist statement explaining your lighting choices.',
+    scenarioQuestions: [
+      {
+        question: 'What kind of artwork are you entering into the showcase?',
+        prefix: 'I am submitting a black-and-white architecture',
+        suffix: 'series.',
+        expectedKeywords: ['photography', 'photo', 'photograph']
+      },
+      {
+        question: 'How should the prints be delivered by next Monday?',
+        prefix: 'The prints should be delivered',
+        suffix: 'on archival paper.',
+        expectedKeywords: ['unframed', 'without frames']
+      },
+      {
+        question: 'What written piece accompanies your submission?',
+        prefix: 'I must include a brief artist',
+        suffix: '.',
+        expectedKeywords: ['statement', 'description', 'lighting']
+      }
+    ],
+    peerName: 'Sofia (Gallery Curator)',
+    turns: [
+      {
+        audioText: 'Hello! Lovely to meet you. You emailed earlier about entering photographs into the Spring Student Showcase, right?',
+        options: [
+          'Yes, Sofia! I prepared a black-and-white architecture series and wanted to double-check the mounting rules before dropping them off.',
+          'Actually, I came to ask when the intramural basketball tournament brackets will be posted.',
+          'Hi Sofia, I want to purchase three framed oil landscapes already hanging in the west wing.',
+          'No, I am checking whether my library fine has been cleared for graduation.'
+        ],
+        correct: 'Yes, Sofia! I prepared a black-and-white architecture series and wanted to double-check the mounting rules before dropping them off.'
+      },
+      {
+        audioText: 'Glad you asked! Please submit up to three prints unframed on archival matte paper, since our gallery supplies matching gallery frames.',
+        options: [
+          'What a relief — I held off on buying expensive custom frames until confirming with you.',
+          'Wait, so submissions wrapped in heavy wooden frames receive priority consideration?',
+          'Got it, I will print ten glossy snapshots at the corner drugstore instead of using archival paper.',
+          'Understood, so artists must pay the gallery fifty dollars per frame before Monday.'
+        ],
+        correct: 'What a relief — I held off on buying expensive custom frames until confirming with you.'
+      },
+      {
+        audioText: 'Also email an artist statement under one hundred fifty words explaining why you photographed city facades early in the morning.',
+        options: [
+          'I can definitely trim my lighting notes into a tight hundred-word statement. Does the physical drop-off close Monday at five?',
+          'Should the artist statement exceed two thousand words with full technical camera manuals?',
+          'Wait, I only took landscape photos of desert highways at midnight rather than morning facades.',
+          'Great, so written statements are optional unless a piece is selected after the opening night.'
+        ],
+        correct: 'I can definitely trim my lighting notes into a tight hundred-word statement. Does the physical drop-off close Monday at five?'
+      },
+      {
+        audioText: 'Monday at five is correct, in Studio 104. Make sure your name and print title appear lightly in pencil on the back of each sheet.',
+        options: [
+          'Pencil on the back makes sense so nothing bleeds through. When will accepted students hear back about gallery placement?',
+          'Should I write my name in thick black permanent marker across the front white border?',
+          'Got it, I will leave the back completely blank and skip labeling the artwork titles.',
+          'Understood, I will drop off the portfolio next Thursday afternoon after the deadline passes.'
+        ],
+        correct: 'Pencil on the back makes sense so nothing bleeds through. When will accepted students hear back about gallery placement?'
+      },
+      {
+        audioText: 'The jury posts final selections Friday afternoon, and accepted exhibitors help hang labels at the reception preview on Tuesday.',
+        options: [
+          'Sounds wonderful, Sofia! I will deliver the three labeled archival prints to Studio 104 and email my statement by Monday.',
+          'Okay, I will pick up my archival prints before Friday afternoon so the jury skips them.',
+          'Thanks! In that case, I will skip labeling the backs and wait until next month to apply.',
+          'Got it, I will bring heavy custom frames to Monday’s opening reception instead.'
+        ],
+        correct: 'Sounds wonderful, Sofia! I will deliver the three labeled archival prints to Studio 104 and email my statement by Monday.'
+      }
+    ],
+    closingAudio: 'We cannot wait to see your architecture prints in person! See you by five on Monday in Studio 104.',
+    summaryPrompt: 'Summarize your curatorial meeting with Sofia, including print formatting requirements, deadlines, and labeling rules.'
   }
 ];
 

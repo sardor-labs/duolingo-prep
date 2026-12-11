@@ -359,7 +359,7 @@ export function mountQuestionRenderer(container, item, options = {}) {
   // 5. WRITE ABOUT THE PHOTO / INTERACTIVE WRITING / WRITING SAMPLE
   else if (type === 'write_photo' || type === 'writing_sample' || type === 'interactive_writing') {
     if (type === 'write_photo') {
-      const scene = getSceneById(item.sceneId);
+      const scene = item.photoUrl ? item : getSceneById(item.sceneId);
       container.innerHTML = `
         <h3 class="det-q-prompt">${lang === 'uz' ? 'Rasmni tasvirlab yozing' : 'Write a description of the image below'}</h3>
         <p class="det-q-hint">${lang === 'uz' ? 'Kamida 2–3 ta aniq va boy gap yozishga harakat qiling (1 daqiqa).' : 'Aim for 2–4 detailed sentences describing people, actions, and setting.'}</p>
@@ -867,7 +867,7 @@ export function mountQuestionRenderer(container, item, options = {}) {
     let micError = '';
     let disposed = false;
 
-    const scene = type === 'speak_photo' ? getSceneById(item.sceneId) : null;
+    const scene = type === 'speak_photo' ? (item.photoUrl ? item : getSceneById(item.sceneId)) : null;
 
     let promptBlock = '';
     if (type === 'read_aloud') {

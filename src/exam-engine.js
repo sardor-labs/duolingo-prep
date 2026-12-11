@@ -13,6 +13,7 @@ import {
 } from './scoring.js';
 import { speakText, stopSpeaking, unlockSpeech, AudioRecorder, WebcamMonitor } from './speech.js';
 import { generateQuestion } from './gemini.js';
+import { generateInfiniteQuestion, prefetchPhotoUrl } from './infinite-gen.js';
 import {
   recordExamReport,
   addMistake,
@@ -920,6 +921,21 @@ export function launchMockExamFlow({ container, mainEl, topNavEl, mode = 'expres
             recentPrompts: qType === 'read_select' ? getRecentReadSelectWords().slice(-30) : []
           }).catch(() => null)
         };
+      } else if (qType !== 'read_select' && qType !== 'interactive_listening') {
+        const nextSeenIds = getSeenIds(qType);
+        prefetchedNext = {
+          index: taskIdx,
+          difficulty: diff,
+          promise: generateInfiniteQuestion({
+            type: qType,
+            difficulty: diff,
+            seenIds: nextSeenIds,
+            usedIds
+          }).then((nextItem) => {
+            if (nextItem?.photoUrl) prefetchPhotoUrl(nextItem.photoUrl);
+            return nextItem;
+          }).catch(() => null)
+        };
       } else {
         prefetchedNext = null;
       }
@@ -930,18 +946,31 @@ export function launchMockExamFlow({ container, mainEl, topNavEl, mode = 'expres
       if (prefetchedNext && prefetchedNext.index === taskIdx && prefetchedNext.difficulty === currentDifficulty) {
         item = await prefetchedNext.promise;
       }
+      const seenIds = getSeenIds(qType);
       if (!item) {
-        const seenIds = getSeenIds(qType);
+        const pickOpts = qType === 'read_select'
+          ? { seenIds, preferReal: readSelectPolarities[rsCursor] }
+          : { seenIds };
+        try {
+          item = (qType !== 'read_select' && qType !== 'interactive_listening')
+            ? await generateInfiniteQuestion({ type: qType, difficulty: currentDifficulty, seenIds, usedIds })
+            : pickQuestionFromBank(qType, currentDifficulty, usedIds, pickOpts);
+        } catch {
+          item = pickQuestionFromBank(qType, currentDifficulty, usedIds, pickOpts);
+        }
+      }
+      if (!item) {
         const pickOpts = qType === 'read_select'
           ? { seenIds, preferReal: readSelectPolarities[rsCursor] }
           : { seenIds };
         item = pickQuestionFromBank(qType, currentDifficulty, usedIds, pickOpts);
       }
+      if (item?.photoUrl) prefetchPhotoUrl(item.photoUrl);
       if (qType === 'read_select') rsCursor += 1;
       usedIds.add(item.id);
       if (!item.isAiGenerated) {
         const maxKeep = Math.max(1, getBankCapacity(qType) - 1);
-        markSeenIds(qType, [item.id], maxKeep);
+        markSeenIds(qType, [item.id], Math.max(maxKeep, 400));
       }
       if (qType === 'read_select' && item.word) {
         recordRecentReadSelectWords([item.word]);
@@ -1943,7 +1972,7 @@ export function launchMockExamFlow({ container, mainEl, topNavEl, mode = 'expres
     // ----------------------------------------------------------
     function renderMockWritePhoto(item) {
       setHeaderSubLabel('for this', 'question');
-      const scene = getSceneById(item.sceneId);
+      const scene = item.photoUrl ? item : getSceneById(item.sceneId);
       footEl.classList.remove('hidden');
       footInnerEl.innerHTML = '<button type="button" id="wp-submit" class="det-btn-blue" disabled>SUBMIT</button>';
       const subBtn = footInnerEl.querySelector('#wp-submit');
@@ -2112,7 +2141,7 @@ export function launchMockExamFlow({ container, mainEl, topNavEl, mode = 'expres
         ? `You will have ${Math.max(1, Math.round(speakSec / 60))} minutes to speak`
         : `You will have ${speakSec} seconds to speak`;
 
-      const scene = isPhoto ? getSceneById(item.sceneId) : null;
+      const scene = isPhoto ? (item.photoUrl ? item : getSceneById(item.sceneId)) : null;
       const promptHtml = isPhoto
         ? `<div class="det-mock-photo-frame" style="margin:0 auto 18px;">${renderSceneMedia(scene)}</div>`
         : `

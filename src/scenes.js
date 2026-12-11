@@ -226,5 +226,7 @@ export function getSceneById(sceneId) {
 export function renderSceneMedia(scene, extraClass = '') {
   const s = scene || SCENES[0];
   const cls = ['det-real-photo', extraClass].filter(Boolean).join(' ');
-  return `<img class="${cls}" src="${escapeAttr(s.photoUrl)}" alt="${escapeAttr(s.title)}" loading="eager" decoding="async" onerror="this.dataset.broken='1'" />`;
+  const fallback = s.fallbackPhotoUrl || SCENES[0].photoUrl;
+  const onErr = `if(!this.dataset.fbUsed){this.dataset.fbUsed='1';this.src='${escapeAttr(fallback)}';}else{this.dataset.broken='1';}`;
+  return `<img class="${cls}" src="${escapeAttr(s.photoUrl)}" alt="${escapeAttr(s.title)}" loading="eager" decoding="async" onerror="${onErr}" />`;
 }
