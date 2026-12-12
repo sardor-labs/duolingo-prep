@@ -925,7 +925,7 @@ function startReadSelectPractice(useAi) {
   ]);
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
@@ -1307,7 +1307,7 @@ function startFillBlanksPractice(useAi) {
   const sessionResults = [];
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
@@ -1729,7 +1729,7 @@ function startReadCompletePractice(useAi) {
   const sessionResults = [];
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
