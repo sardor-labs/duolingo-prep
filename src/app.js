@@ -925,7 +925,7 @@ function startReadSelectPractice(useAi) {
   ]);
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
@@ -1307,7 +1307,7 @@ function startFillBlanksPractice(useAi) {
   const sessionResults = [];
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
@@ -1729,7 +1729,7 @@ function startReadCompletePractice(useAi) {
   const sessionResults = [];
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
@@ -3119,7 +3119,7 @@ function startPracticeSession(typeId, useAi) {
     : [];
 
   let currentIndex = 0;
-  let currentDiff = practiceDifficulty === 'adaptive' ? 3 : Number(practiceDifficulty);
+  let currentDiff = practiceDifficulty === 'adaptive' ? (typeId === 'listen_type' ? 1 : 3) : Number(practiceDifficulty);
   let correctStreak = 0;
   let wrongStreak = 0;
   let soundOn = loadState().settings.soundEnabled !== false;
@@ -3189,12 +3189,18 @@ function startPracticeSession(typeId, useAi) {
     if (useAi && s.apiKey) {
       prefetchedNext = {
         index: idx,
+        difficulty: diff,
         promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: typeId, difficulty: diff }).catch(() => null)
       };
       return;
     }
+    if (['listen_type', 'read_aloud', 'writing_sample', 'interactive_writing', 'read_then_speak', 'speaking_sample', 'interactive_speaking'].includes(typeId)) {
+      prefetchedNext = null;
+      return;
+    }
     prefetchedNext = {
       index: idx,
+      difficulty: diff,
       promise: generateInfiniteQuestion({
         type: typeId,
         difficulty: diff,
@@ -3366,7 +3372,7 @@ function startPracticeSession(typeId, useAi) {
       }
       item = batchQueue[currentIndex] || pickQuestionFromBank(typeId, currentDiff, usedIds, { seenIds });
     } else if (useAi && settings.apiKey) {
-      if (prefetchedNext && prefetchedNext.index === currentIndex) {
+      if (prefetchedNext && prefetchedNext.index === currentIndex && prefetchedNext.difficulty === currentDiff) {
         item = await prefetchedNext.promise;
       }
       if (!item) {
@@ -3386,11 +3392,11 @@ function startPracticeSession(typeId, useAi) {
         }
       }
     } else {
-      if (prefetchedNext && prefetchedNext.index === currentIndex) {
+      if (prefetchedNext && prefetchedNext.index === currentIndex && prefetchedNext.difficulty === currentDiff) {
         item = await prefetchedNext.promise;
       }
       if (!item) {
-        const isLiveAsyncType = ['write_photo', 'speak_photo', 'read_complete', 'fill_blanks', 'listen_type', 'read_aloud', 'interactive_reading'].includes(typeId);
+        const isLiveAsyncType = ['write_photo', 'speak_photo', 'read_complete', 'fill_blanks', 'interactive_reading'].includes(typeId);
         if (isLiveAsyncType && cardEl) {
           cardEl.innerHTML = `
             <div style="text-align:center;padding:32px 12px;">
@@ -3529,7 +3535,9 @@ function startPracticeSession(typeId, useAi) {
       }
 
       if (practiceDifficulty === 'adaptive') {
-        currentDiff = nextAdaptiveDifficulty(currentDiff, result.pctScore);
+        currentDiff = typeId === 'listen_type'
+          ? nextAdaptiveDifficulty(currentDiff, result.pctScore, { stepUpAt: 85, stepDownBelow: 60 })
+          : nextAdaptiveDifficulty(currentDiff, result.pctScore);
       }
 
       if (isObjective) {

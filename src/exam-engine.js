@@ -769,7 +769,7 @@ export function launchMockExamFlow({ container, mainEl, topNavEl, mode = 'expres
 
     let currentSecIdx = 0;
     let currentTaskIdx = 0;
-    let currentDifficulty = 3;
+    let currentDifficulty = 2;
     let proctorFlags = 0;
     let lastFlagAt = 0;
     let sessionEnded = false;
@@ -1004,7 +1004,9 @@ export function launchMockExamFlow({ container, mainEl, topNavEl, mode = 'expres
 
       if (['read_select', 'fill_blanks', 'read_complete', 'listen_type', 'interactive_reading'].includes(item.type)) {
         const quickRes = await gradeAnyItem({ item, answer, settings });
-        currentDifficulty = nextAdaptiveDifficulty(currentDifficulty, quickRes.pctScore);
+        currentDifficulty = item.type === 'listen_type'
+          ? nextAdaptiveDifficulty(currentDifficulty, quickRes.pctScore, { stepUpAt: 85, stepDownBelow: 60 })
+          : nextAdaptiveDifficulty(currentDifficulty, quickRes.pctScore);
         collectedResponses.push({ item, answer, preGraded: quickRes });
       } else {
         collectedResponses.push({ item, answer, preGraded: null });

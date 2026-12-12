@@ -302,10 +302,10 @@ export function scoreToToeflRange(det) {
   return '0–21';
 }
 
-export function nextAdaptiveDifficulty(currentDiff, pctScore) {
+export function nextAdaptiveDifficulty(currentDiff, pctScore, { stepUpAt = 78, stepDownBelow = 50 } = {}) {
   const curr = Math.max(1, Math.min(5, Number(currentDiff) || 3));
-  if (pctScore >= 78) return Math.min(5, curr + 1);
-  if (pctScore < 50) return Math.max(1, curr - 1);
+  if (pctScore >= stepUpAt) return Math.min(5, curr + 1);
+  if (pctScore < stepDownBelow) return Math.max(1, curr - 1);
   return curr;
 }
 

@@ -444,25 +444,6 @@ function buildInfiniteFillBlanksFromArticle(article, difficulty) {
   return null;
 }
 
-function buildSpeakableSentenceFromArticle(article, type, difficulty) {
-  const minW = difficulty <= 2 ? 8 : 10;
-  const maxW = difficulty <= 2 ? 14 : 18;
-  const candidates = article.sentences.filter((s) => {
-    if (/\d/.test(s)) return false;
-    const wc = s.split(/\s+/).length;
-    return wc >= minW && wc <= maxW;
-  });
-  const picked = candidates[0] || article.sentences.find((s) => s.split(/\s+/).length <= 20);
-  if (!picked) return null;
-  return {
-    id: `live_${type}_${article.pageid}`,
-    type,
-    difficulty,
-    sentence: picked,
-    isInfiniteGenerated: true
-  };
-}
-
 function pickDistractorsForWord(targetWord, allTokens) {
   let pool = IR_DISTRACTORS_POOL.base;
   if (targetWord.endsWith('ing')) pool = IR_DISTRACTORS_POOL.ing;
@@ -635,6 +616,471 @@ function generateCombinatorialTask(type, difficulty, seenIds, usedIds) {
   return null;
 }
 
+function hashSentenceKey(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function countWords(sentence) {
+  return String(sentence || '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+function polishSentence(raw, isQuestion = false) {
+  const trimmed = String(raw || '').trim().replace(/\s+/g, ' ').replace(/[.?!]+$/, '');
+  if (!trimmed) return '';
+  const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+  return `${capitalized}${isQuestion ? '?' : '.'}`;
+}
+
+// ---------------------------------------------------------------------------
+// 3B. REAL-DET NATURAL SPOKEN LISTEN & TYPE + READ ALOUD ENGINE (5 CEFR BANDS)
+// ---------------------------------------------------------------------------
+const LISTEN_TYPE_WORD_RANGES = {
+  1: [5, 7],
+  2: [7, 9],
+  3: [9, 11],
+  4: [11, 13],
+  5: [13, 15]
+};
+
+const READ_ALOUD_WORD_RANGES = {
+  1: [9, 11],
+  2: [10, 12],
+  3: [11, 14],
+  4: [12, 15],
+  5: [13, 16]
+};
+
+const LT_PATTERNS = {
+  // Level 1 (A2): 5-7 words — everyday campus, home & city speech
+  1: [
+    () => {
+      const leads = [
+        { s: 'Could you', q: true },
+        { s: 'Can you', q: true },
+        { s: 'Please', q: false },
+        { s: 'Remember to', q: false }
+      ];
+      const actions = [
+        'open the window', 'lock the front door', 'check the bus schedule',
+        'bring your student card', 'turn off the lights', 'leave your keys',
+        'wash the fresh apples', 'carry this small box', 'sign the guest book',
+        'pack a warm jacket', 'check your email', 'move those extra chairs'
+      ];
+      const ends = ['now', 'before noon', 'after class', 'on Friday', 'by the door', 'this morning', 'right away', 'before lunch'];
+      const lead = pickRandom(leads);
+      return polishSentence(`${lead.s} ${pickRandom(actions)} ${pickRandom(ends)}`, lead.q);
+    },
+    () => {
+      const subs = [
+        'The bus', 'Our train', 'The library', 'The bakery',
+        'The museum', 'The market', 'Her class', 'The ferry'
+      ];
+      const verbs = ['opens', 'closes', 'arrives', 'leaves', 'starts'];
+      const ends = [
+        'at nine', 'before noon', 'at eight tonight', 'early on Saturdays',
+        'in ten minutes', 'right after lunch', 'every morning', 'on time'
+      ];
+      const s = pickRandom(subs);
+      let v = pickRandom(verbs);
+      if (s === 'The bus' || s === 'Our train' || s === 'The ferry') v = pickRandom(['arrives', 'leaves']);
+      else if (s === 'Her class') v = pickRandom(['starts', 'ends']);
+      else v = pickRandom(['opens', 'closes']);
+      return polishSentence(`${s} ${v} ${pickRandom(ends)}`, false);
+    },
+    () => {
+      const subjects = ['you', 'your brother', 'your sister', 'they', 'the students'];
+      const acts = [
+        'pack an umbrella', 'find the car keys', 'buy fresh bread',
+        'catch the morning train', 'meet the new teacher', 'finish the math homework',
+        'bring a blue pen', 'reserve a quiet table', 'visit the art museum', 'clean the living room'
+      ];
+      const pastTimes = ['yesterday', 'this morning', 'last night', 'earlier today', 'last weekend'];
+      return polishSentence(`Did ${pickRandom(subjects)} ${pickRandom(acts)} ${pickRandom(pastTimes)}`, true);
+    },
+    () => {
+      const queries = [
+        { q: true, stem: 'Where can I find a', targets: ['quiet seat', 'city map', 'clean towel', 'blue notebook', 'bike rack', 'spare pen'] },
+        { q: true, stem: 'Did anyone find my', targets: ['house keys', 'student card', 'green umbrella', 'brown jacket', 'glass bottle', 'black wallet'] },
+        { q: false, stem: 'Everyone enjoyed the', targets: ['sunny walk', 'fresh bread', 'music show', 'warm soup', 'art class', 'short trip'], ends: ['yesterday', 'this morning', 'last night', 'earlier today', 'last weekend'] }
+      ];
+      const pick = pickRandom(queries);
+      if (!pick.q) {
+        return polishSentence(`${pick.stem} ${pickRandom(pick.targets)} ${pickRandom(pick.ends)}`, false);
+      }
+      return polishSentence(`${pick.stem} ${pickRandom(pick.targets)}`, true);
+    }
+  ],
+
+  // Level 2 (B1): 7-9 words — daily campus, travel & office speech
+  2: [
+    () => {
+      const events = [
+        'Several trains were delayed', 'Two outdoor games were canceled', 'The morning ferry was delayed',
+        'Our afternoon tour was moved', 'The outdoor concert was postponed', 'Both morning flights were delayed'
+      ];
+      const reasons = [
+        'because of heavy fog', 'because of sudden rain', 'during the power outage',
+        'until next Tuesday morning', 'due to strong winds', 'due to road repairs'
+      ];
+      return polishSentence(`${pickRandom(events)} ${pickRandom(reasons)}`, false);
+    },
+    () => {
+      const actors = [
+        'Local farmers', 'Campus volunteers', 'Library staff members', 'City workers',
+        'Senior students', 'Neighborhood bakers'
+      ];
+      const actions = [
+        'sell fresh fruit', 'plant young trees', 'host study workshops',
+        'clean bike paths', 'collect used books', 'offer guided tours'
+      ];
+      const wheres = [
+        'every Saturday morning', 'near the train station', 'at the community center',
+        'behind the main library', 'throughout the summer'
+      ];
+      return polishSentence(`${pickRandom(actors)} ${pickRandom(actions)} ${pickRandom(wheres)}`, false);
+    },
+    () => {
+      const leads = ['Could you', 'Would you', 'Remember to', 'You should'];
+      const acts = [
+        'submit your short essay', 'send the updated schedule', 'review these draft slides',
+        'print two extra copies', 'email the lab report', 'return those library books',
+        'sign the apartment contract', 'water the patio plants'
+      ];
+      const deadlines = ['before Friday afternoon', 'by noon tomorrow', 'before the meeting starts', 'prior to closing time', 'after lunch today'];
+      const lead = pickRandom(leads);
+      return polishSentence(`${lead} ${pickRandom(acts)} ${pickRandom(deadlines)}`, lead.startsWith('Could') || lead.startsWith('Would'));
+    },
+    () => {
+      const habits = [
+        'Taking a short walk', 'Reading twenty pages daily', 'Writing new words down',
+        'Drinking enough clean water', 'Packing your lunch early', 'Reviewing your notes daily'
+      ];
+      const outcomes = [
+        'helps clear your mind quickly', 'saves time during busy mornings',
+        'improves memory over the week', 'keeps your focus steady today', 'makes hard homework feel easier'
+      ];
+      return polishSentence(`${pickRandom(habits)} ${pickRandom(outcomes)}`, false);
+    }
+  ],
+
+  // Level 3 (B2): 9-11 words — connected workplace & academic speech
+  3: [
+    () => {
+      const pairs = [
+        {
+          clause: 'Before signing the apartment lease,',
+          actions: ['remember to read every page carefully', 'check all utility costs with your landlord', 'inspect every room for needed repairs']
+        },
+        {
+          clause: 'Before leaving the chemistry lab,',
+          actions: ['be sure to lock all windows', 'wash every glass beaker with warm water', 'turn off every burner near your desk']
+        },
+        {
+          clause: 'After finishing the morning shift,',
+          actions: ['remember to clean your work desk', 'leave the storage keys inside the drawer', 'send a brief update to your manager']
+        },
+        {
+          clause: 'Before booking your return flight,',
+          actions: ['compare ticket prices across different days', 'check the airline baggage rules carefully', 'confirm your arrival times at the station']
+        },
+        {
+          clause: 'When revising your final essay,',
+          actions: ['check your draft for spelling errors', 'read each paragraph aloud for clarity', 'back up all your project files']
+        }
+      ];
+      const pick = pickRandom(pairs);
+      return polishSentence(`${pick.clause} ${pickRandom(pick.actions)}`, false);
+    },
+    () => {
+      const topics = [
+        'Public libraries often offer free classes and',
+        'Studying regularly with a partner makes difficult homework',
+        'Comparing train schedules early can save travelers both',
+        'Solar panels on the roof now power the',
+        'Planting shade trees along streets lowers summer heat',
+        'Clear weekly feedback helped every student improve their'
+      ];
+      const endings = {
+        0: ['quiet study rooms for residents', 'helpful workshops throughout the year'],
+        1: ['much easier to understand quickly', 'feel more manageable every week'],
+        2: ['valuable time and extra money', 'time during busy holiday weekends'],
+        3: ['campus sports center all day', 'entire library and main hall'],
+        4: ['across crowded downtown city blocks', 'near busy elementary school yards'],
+        5: ['written report before the deadline', 'speaking confidence over the term']
+      };
+      const idx = Math.floor(Math.random() * topics.length);
+      return polishSentence(`${topics[idx]} ${pickRandom(endings[idx])}`, false);
+    },
+    () => {
+      const starters = [
+        {
+          stem: 'Do you know whether the bookstore',
+          tails: ['stays open later during exam week', 'offers student discounts on Friday mornings', 'has extra copies of this textbook']
+        },
+        {
+          stem: 'Could you tell me when the museum',
+          tails: ['opens its new photography exhibit upstairs', 'offers free guided tours for students', 'closes on Sunday afternoons during winter']
+        },
+        {
+          stem: 'Did anyone mention whether our professor',
+          tails: ['plans to post the study guide online', 'moved our afternoon seminar to room five', 'will review the sample essay in class']
+        },
+        {
+          stem: 'Have you heard if the transit agency',
+          tails: ['plans to add evening bus routes soon', 'will reopen the downtown bridge next Monday', 'offers monthly passes at reduced student rates']
+        }
+      ];
+      const pick = pickRandom(starters);
+      return polishSentence(`${pick.stem} ${pickRandom(pick.tails)}`, true);
+    },
+    () => {
+      const orgs = [
+        'Public libraries', 'Community centers', 'Campus writing tutors',
+        'Local bookstores', 'Neighborhood schools', 'Student clubs'
+      ];
+      const offers = [
+        'offer free evening workshops', 'host weekly reading groups',
+        'provide quiet study rooms', 'organize useful career talks',
+        'share helpful grammar guides'
+      ];
+      const whos = [
+        'for local residents', 'every Tuesday night', 'throughout this semester',
+        'during final exam week', 'after afternoon classes'
+      ];
+      return polishSentence(`${pickRandom(orgs)} ${pickRandom(offers)} ${pickRandom(whos)}`, false);
+    }
+  ],
+
+  // Level 4 (C1): 11-13 words — nuanced academic & professional spoken English
+  4: [
+    () => {
+      const reporters = [
+        'Local officials confirmed that', 'City planners noticed that',
+        'Recent surveys showed that', 'Annual reports revealed that',
+        'Community leaders observed that', 'Regional experts noted that'
+      ];
+      const clauses = [
+        'shaded parks noticeably reduce summer heat across busy neighborhoods',
+        'wider bike lanes encourage more commuters to leave cars home',
+        'expanded train service lowers travel times for suburban workers',
+        'bright hallway lights make evening walks feel safer downtown',
+        'early storm warnings help coastal families protect their homes',
+        'free library computers help local residents update their resumes',
+        'planting native trees strengthens local bird habitats each spring',
+        'clear transit maps help new visitors navigate downtown easily',
+        'regular sleep habits improve daily focus across age groups',
+        'neighborhood gardens give senior citizens peaceful places to meet'
+      ];
+      return polishSentence(`${pickRandom(reporters)} ${pickRandom(clauses)}`, false);
+    },
+    () => {
+      const habits = [
+        'Practicing spoken English daily', 'Reviewing class notes early',
+        'Discussing tough readings together', 'Writing short summaries weekly',
+        'Preparing clear outlines beforehand'
+      ];
+      const verbs = [
+        'helps students retain', 'helps learners remember',
+        'lets speakers recall', 'helps writers explain', 'lets busy students organize'
+      ];
+      const ends = [
+        'key ideas during final exams', 'complex facts in clear language',
+        'important concepts across the term', 'main details during class talks',
+        'unfamiliar words without heavy stress'
+      ];
+      return polishSentence(`${pickRandom(habits)} ${pickRandom(verbs)} ${pickRandom(ends)}`, false);
+    },
+    () => {
+      const agencies = [
+        'Public health clinics', 'Regional transit agencies', 'City water offices',
+        'Local library branches', 'Neighborhood community centers'
+      ];
+      const actions = [
+        'published clearer online schedules', 'updated simple safety instructions',
+        'improved older public facilities', 'trained extra front desk staff',
+        'extended weekend opening hours'
+      ];
+      const purposes = [
+        'so local families can plan ahead', 'to give busy residents faster support',
+        'before visitor demand grows this summer', 'for new students arriving this fall'
+      ];
+      return polishSentence(`${pickRandom(agencies)} ${pickRandom(actions)} ${pickRandom(purposes)}`, false);
+    },
+    () => {
+      const openers = [
+        'Even though the project seemed challenging at first,',
+        'Although the conference schedule changed twice last week,',
+        'While early survey results looked somewhat uncertain,',
+        'Although our lab supplies arrived behind schedule,'
+      ];
+      const closes = [
+        'our small team met Friday noon deadlines',
+        'the student group finished every section smoothly',
+        'every member delivered strong slides before noon',
+        'volunteers completed all repairs ahead of schedule'
+      ];
+      return polishSentence(`${pickRandom(openers)} ${pickRandom(closes)}`, false);
+    }
+  ],
+
+  // Level 5 (C2): 13-15 words — sophisticated natural spoken syntax (strictly <= 15 words)
+  5: [
+    () => {
+      const subjects = [
+        'Carefully managing urban growth', 'Planning modern public transit',
+        'Maintaining historic public buildings', 'Protecting coastal wetland parks',
+        'Improving city recycling programs'
+      ];
+      const bridges = [
+        'requires steady cooperation between', 'depends on clear communication among',
+        'creates lasting practical benefits for', 'remains an important priority for'
+      ];
+      const stakeholders = [
+        'city planners and local neighborhood groups',
+        'public agencies and everyday working residents',
+        'municipal leaders and engaged resident groups',
+        'regional engineers and small business owners'
+      ];
+      return polishSentence(`${pickRandom(subjects)} ${pickRandom(bridges)} ${pickRandom(stakeholders)}`, false);
+    },
+    () => {
+      const triggers = [
+        'Once electric buses replace older diesel coaches,',
+        'Because faster trains lower daily highway congestion,',
+        'When towns add shaded bike paths downtown,',
+        'Whenever cleaner transit links suburbs with downtown,'
+      ];
+      const results = [
+        'downtown air stays cleaner through warm summers',
+        'residents enjoy quieter streets during evening commutes',
+        'fewer commuters sit idle in morning traffic',
+        'families save money on weekly fuel costs'
+      ];
+      return polishSentence(`${pickRandom(triggers)} ${pickRandom(results)}`, false);
+    },
+    () => {
+      const roles = [
+        'Experienced project managers', 'Thoughtful community organizers',
+        'Skilled science communicators', 'Patient classroom instructors',
+        'Dedicated museum curators'
+      ];
+      const methods = [
+        'often build lasting agreement through',
+        'usually strengthen team cooperation through',
+        'regularly solve difficult disagreements through',
+        'consistently earn broad public trust through'
+      ];
+      const approaches = [
+        'honest discussion rather than strict top-down orders',
+        'clear language instead of confusing technical jargon',
+        'patient listening across diverse local neighborhood groups',
+        'transparent evidence rather than vague policy promises',
+        'open workshops instead of rushed private meetings'
+      ];
+      return polishSentence(`${pickRandom(roles)} ${pickRandom(methods)} ${pickRandom(approaches)}`, false);
+    },
+    () => {
+      const statements = [
+        'Relying only on standardized test scores often gives educators an incomplete view of student progress',
+        'Clear and simple wording makes complex public health guidance far easier for families to follow',
+        'Regrowing diverse native forests allows deep tree roots to hold fragile hillside soil in place',
+        'Even after early doubts from senior reviewers, the research team confirmed their original experimental findings',
+        'Unless city officials introduce fairer housing rules soon, young families may struggle near downtown workplaces',
+        'Sharing accurate research data across borders helps medical teams respond faster to new seasonal illnesses'
+      ];
+      return polishSentence(pickRandom(statements), false);
+    }
+  ]
+};
+
+const READ_ALOUD_EXTRAS = {
+  1: [
+    'My brother enjoys riding his bicycle through the quiet park every Sunday morning.',
+    'Remember to bring a warm jacket because the evening breeze gets quite chilly.',
+    'Our neighborhood bakery opens early and fills the street with fresh bread scents.',
+    'Reading twenty pages before sleep helps me relax after a busy work day.'
+  ],
+  2: [
+    'The campus bookstore will offer discounted textbooks during the entire first week of classes.',
+    'Turning off unused lights is a simple habit that lowers monthly home utility bills.',
+    'Many university students prefer studying near sunny windows rather than inside quiet basement rooms.',
+    'A balanced weekly schedule leaves enough time for both academic projects and proper rest.'
+  ],
+  3: [
+    'Public museums play an essential role in keeping regional history accessible to curious visitors.',
+    'Expanding reliable passenger rail routes offers commuters an efficient alternative to driving on highways.',
+    'Teaching young learners how to manage a monthly budget builds strong financial confidence early.',
+    'Practicing small improvements every day often delivers better results than occasional intense weekend study.'
+  ],
+  4: [
+    'Clear multilingual signage helps international travelers navigate crowded airport terminals with confidence and ease.',
+    'Urban planners increasingly combine reflective roofs with shaded street trees to cool downtown neighborhoods.',
+    'Collaborative science across continents accelerates practical breakthroughs in clean drinking water filtration systems.',
+    'Even brief walks through green spaces during lunch breaks measurably sharpen afternoon concentration afterward.'
+  ],
+  5: [
+    'Transparent communication during regional weather emergencies strengthens cooperation between residents and local public services.',
+    'Carefully balancing architectural preservation with affordable transit access defines the challenge facing historic metropolitan centers.',
+    'Evaluating long-term environmental policies requires weighing immediate economic costs alongside decades of ecological recovery.',
+    'When communities invest early in public libraries, residents gain shared spaces for lifelong learning and dialogue.'
+  ]
+};
+
+function generateInfiniteListenType(difficulty = 3, seenIds = new Set(), usedIds = new Set()) {
+  const diff = Math.max(1, Math.min(5, Math.round(Number(difficulty) || 3)));
+  const [minW, maxW] = LISTEN_TYPE_WORD_RANGES[diff] || [7, 11];
+  const builders = LT_PATTERNS[diff] || LT_PATTERNS[3];
+
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const builder = builders[attempt % builders.length];
+    const sentence = builder();
+    if (!sentence || /\d/.test(sentence)) continue;
+    const wc = countWords(sentence);
+    if (wc < minW || wc > maxW) continue;
+    const id = `inf_lt_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
+    if (seenIds.has(id) || usedIds.has(id)) continue;
+    return {
+      id,
+      type: 'listen_type',
+      difficulty: diff,
+      sentence,
+      isInfiniteGenerated: true
+    };
+  }
+  return pickQuestionFromBank('listen_type', diff, usedIds, { seenIds });
+}
+
+function generateInfiniteReadAloud(difficulty = 3, seenIds = new Set(), usedIds = new Set()) {
+  const diff = Math.max(1, Math.min(5, Math.round(Number(difficulty) || 3)));
+  const [minW, maxW] = READ_ALOUD_WORD_RANGES[diff] || [10, 15];
+  const bankExtras = READ_ALOUD_EXTRAS[diff] || READ_ALOUD_EXTRAS[3];
+  const builders = LT_PATTERNS[Math.min(5, Math.max(2, diff + 1))] || LT_PATTERNS[3];
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const sentence = attempt < bankExtras.length * 2 && Math.random() < 0.35
+      ? pickRandom(bankExtras)
+      : builders[attempt % builders.length]();
+    if (!sentence || /\d/.test(sentence) || sentence.endsWith('?')) continue;
+    const wc = countWords(sentence);
+    if (wc < minW || wc > maxW) continue;
+    const id = `inf_ra_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
+    if (seenIds.has(id) || usedIds.has(id)) continue;
+    return {
+      id,
+      type: 'read_aloud',
+      difficulty: diff,
+      sentence,
+      isInfiniteGenerated: true
+    };
+  }
+  return pickQuestionFromBank('read_aloud', diff, usedIds, { seenIds });
+}
+
 // ---------------------------------------------------------------------------
 // PUBLIC ENTRYPOINT
 // ---------------------------------------------------------------------------
@@ -654,8 +1100,16 @@ export async function generateInfiniteQuestion({
     return pickQuestionFromBank(type, difficulty, usedIds, { seenIds });
   }
 
-  // 2. Live Wikipedia passages for text-based objective tasks
-  if (['read_complete', 'fill_blanks', 'listen_type', 'read_aloud', 'interactive_reading'].includes(type)) {
+  // 2. Real-DET spoken sentence engines for listen_type & read_aloud (0 ms, CEFR word-count calibrated)
+  if (type === 'listen_type') {
+    return generateInfiniteListenType(difficulty, seenIds, usedIds);
+  }
+  if (type === 'read_aloud') {
+    return generateInfiniteReadAloud(difficulty, seenIds, usedIds);
+  }
+
+  // 3. Live Wikipedia passages for text-based reading/fill tasks
+  if (['read_complete', 'fill_blanks', 'interactive_reading'].includes(type)) {
     try {
       const article = await fetchWikiArticle(seenIds, usedIds);
       if (article) {
@@ -663,17 +1117,16 @@ export async function generateInfiniteQuestion({
         if (type === 'read_complete') built = buildInfiniteCTestFromArticle(article, difficulty);
         else if (type === 'fill_blanks') built = buildInfiniteFillBlanksFromArticle(article, difficulty);
         else if (type === 'interactive_reading') built = buildInfiniteIRFromArticle(article, difficulty);
-        else built = buildSpeakableSentenceFromArticle(article, type, difficulty);
         if (built) return built;
       }
     } catch {}
     return pickQuestionFromBank(type, difficulty, usedIds, { seenIds });
   }
 
-  // 3. Combinatorial open writing/speaking generators
+  // 4. Combinatorial open writing/speaking generators
   const procedural = generateCombinatorialTask(type, difficulty, seenIds, usedIds);
   if (procedural) return procedural;
 
-  // 4. Bank-backed tasks (read_select 1200 verified words, interactive_listening)
+  // 5. Bank-backed tasks (read_select 1200 verified words, interactive_listening)
   return pickQuestionFromBank(type, difficulty, usedIds, { seenIds, preferReal });
 }
