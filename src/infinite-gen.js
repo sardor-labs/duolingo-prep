@@ -713,6 +713,23 @@ const LT_PATTERNS = {
         return polishSentence(`${pick.stem} ${pickRandom(pick.targets)} ${pickRandom(pick.ends)}`, false);
       }
       return polishSentence(`${pick.stem} ${pickRandom(pick.targets)}`, true);
+    },
+    () => {
+      const persons = ['My sister', 'His uncle', 'Our neighbor', 'Her cousin', 'The chef'];
+      const dishes = ['fresh pasta', 'vegetable soup', 'grilled fish', 'apple pie', 'warm bread'];
+      const when = ['every Sunday', 'for dinner tonight', 'at home', 'after work', 'most weekends'];
+      return polishSentence(`${pickRandom(persons)} cooks ${pickRandom(dishes)} ${pickRandom(when)}`, false);
+    },
+    () => {
+      const starters = ['We plan to', 'I hope to', 'She wants to', 'They need to'];
+      const goals = ['paint the room', 'visit the harbor', 'fix that fence', 'wash the car', 'clean the desk'];
+      const when = ['today', 'tomorrow', 'this Friday', 'very soon'];
+      return polishSentence(`${pickRandom(starters)} ${pickRandom(goals)} ${pickRandom(when)}`, false);
+    },
+    () => {
+      const items = ['This new sweater', 'That leather bag', 'Her winter coat', 'His blue shirt', 'That wooden chair'];
+      const adjs = ['feels very soft', 'looks brand new', 'costs too much', 'fits quite nicely', 'seems surprisingly light'];
+      return polishSentence(`${pickRandom(items)} ${pickRandom(adjs)}`, false);
     }
   ],
 
@@ -765,6 +782,32 @@ const LT_PATTERNS = {
         'improves memory over the week', 'keeps your focus steady today', 'makes hard homework feel easier'
       ];
       return polishSentence(`${pickRandom(habits)} ${pickRandom(outcomes)}`, false);
+    },
+    () => {
+      const actors = ['My roommate', 'Our team leader', 'His sister', 'The new manager', 'That photographer'];
+      const verbs = ['prefers working quietly in the morning', 'usually skips dessert after big dinners', 'seldom checks email during weekends', 'recently started riding bikes to work', 'enjoys cooking healthy meals at home'];
+      return polishSentence(`${pickRandom(actors)} ${pickRandom(verbs)}`, false);
+    },
+    () => {
+      const stems = ['Who told the class about', 'How many friends joined', 'When should guests arrive at'];
+      const objs = ['our Friday workshop', 'the weekend picnic', 'tomorrow afternoon tour', 'that free photography class'];
+      return polishSentence(`${pickRandom(stems)} ${pickRandom(objs)}`, true);
+    },
+    () => {
+      const comparisons = [
+        'Morning trains cost less than',
+        'Quiet rooms work better than',
+        'Orchard apples taste sweeter than',
+        'Side streets take less than'
+      ];
+      const tail = {
+        0: 'driving through city traffic',
+        1: 'studying in noisy halls',
+        2: 'canned supermarket fruit snacks',
+        3: 'riding slow crosstown buses'
+      };
+      const i = Math.floor(Math.random() * comparisons.length);
+      return polishSentence(`${comparisons[i]} ${tail[i]}`, false);
     }
   ],
 
@@ -774,23 +817,23 @@ const LT_PATTERNS = {
       const pairs = [
         {
           clause: 'Before signing the apartment lease,',
-          actions: ['remember to read every page carefully', 'check all utility costs with your landlord', 'inspect every room for needed repairs']
+          actions: ['remember to read every page', 'check utility bills with owners', 'inspect each room for damage']
         },
         {
           clause: 'Before leaving the chemistry lab,',
-          actions: ['be sure to lock all windows', 'wash every glass beaker with warm water', 'turn off every burner near your desk']
+          actions: ['be sure to lock windows', 'wash every beaker with soap', 'switch off heaters near benches']
         },
         {
           clause: 'After finishing the morning shift,',
-          actions: ['remember to clean your work desk', 'leave the storage keys inside the drawer', 'send a brief update to your manager']
+          actions: ['remember to clean your desk', 'leave storage keys inside drawers', 'send a brief team update']
         },
         {
           clause: 'Before booking your return flight,',
-          actions: ['compare ticket prices across different days', 'check the airline baggage rules carefully', 'confirm your arrival times at the station']
+          actions: ['compare prices across several days', 'check airline baggage limits first', 'confirm arrival times near home']
         },
         {
           clause: 'When revising your final essay,',
-          actions: ['check your draft for spelling errors', 'read each paragraph aloud for clarity', 'back up all your project files']
+          actions: ['check every paragraph for errors', 'read each section out loud', 'back up all project files']
         }
       ];
       const pick = pickRandom(pairs);
@@ -798,20 +841,20 @@ const LT_PATTERNS = {
     },
     () => {
       const topics = [
-        'Public libraries often offer free classes and',
-        'Studying regularly with a partner makes difficult homework',
-        'Comparing train schedules early can save travelers both',
-        'Solar panels on the roof now power the',
-        'Planting shade trees along streets lowers summer heat',
-        'Clear weekly feedback helped every student improve their'
+        'Public libraries often offer workshops and',
+        'Studying with a partner makes homework',
+        'Comparing train times early saves passengers',
+        'Solar roof panels now power our',
+        'Planting street trees lowers summer heat',
+        'Weekly teacher feedback helped students build'
       ];
       const endings = {
-        0: ['quiet study rooms for residents', 'helpful workshops throughout the year'],
-        1: ['much easier to understand quickly', 'feel more manageable every week'],
-        2: ['valuable time and extra money', 'time during busy holiday weekends'],
-        3: ['campus sports center all day', 'entire library and main hall'],
-        4: ['across crowded downtown city blocks', 'near busy elementary school yards'],
-        5: ['written report before the deadline', 'speaking confidence over the term']
+        0: ['quiet study rooms for neighbors', 'free clubs during winter months'],
+        1: ['much easier to grasp quickly', 'far more enjoyable every week'],
+        2: ['valuable time on holiday weekends', 'hours during busy morning commutes'],
+        3: ['campus gym through sunny afternoons', 'local library and main hall'],
+        4: ['across crowded sunny city blocks', 'outside busy neighborhood grade schools'],
+        5: ['stronger writing skills this term', 'steady confidence before final exams']
       };
       const idx = Math.floor(Math.random() * topics.length);
       return polishSentence(`${topics[idx]} ${pickRandom(endings[idx])}`, false);
@@ -819,20 +862,20 @@ const LT_PATTERNS = {
     () => {
       const starters = [
         {
-          stem: 'Do you know whether the bookstore',
-          tails: ['stays open later during exam week', 'offers student discounts on Friday mornings', 'has extra copies of this textbook']
+          stem: 'Do you know when the bookstore',
+          tails: ['opens during final exam week', 'offers discounts on used textbooks', 'restocks notebooks after weekend breaks']
         },
         {
-          stem: 'Could you tell me when the museum',
-          tails: ['opens its new photography exhibit upstairs', 'offers free guided tours for students', 'closes on Sunday afternoons during winter']
+          stem: 'Could you tell when the museum',
+          tails: ['opens its new photo exhibit', 'hosts free tours for students', 'closes on Sunday winter afternoons']
         },
         {
-          stem: 'Did anyone mention whether our professor',
-          tails: ['plans to post the study guide online', 'moved our afternoon seminar to room five', 'will review the sample essay in class']
+          stem: 'Did anyone ask when our teacher',
+          tails: ['posts study guides on campus', 'returns graded essays this Friday', 'reviews sample questions in class']
         },
         {
-          stem: 'Have you heard if the transit agency',
-          tails: ['plans to add evening bus routes soon', 'will reopen the downtown bridge next Monday', 'offers monthly passes at reduced student rates']
+          stem: 'Have you heard if transit crews',
+          tails: ['added extra evening buses today', 'reopened the east bridge Monday', 'started cheaper student pass sales']
         }
       ];
       const pick = pickRandom(starters);
@@ -853,6 +896,48 @@ const LT_PATTERNS = {
         'during final exam week', 'after afternoon classes'
       ];
       return polishSentence(`${pickRandom(orgs)} ${pickRandom(offers)} ${pickRandom(whos)}`, false);
+    },
+    () => {
+      const openers = [
+        'Many travelers pack one light bag',
+        'Corner bookshops earn loyal regular visitors',
+        'Morning runners pick shaded river paths',
+        'Freshmen often join weekend hiking clubs'
+      ];
+      const reasons = [
+        'to skip baggage delays',
+        'through warm daily greetings',
+        'to enjoy cooler mornings',
+        'for meeting friendly classmates'
+      ];
+      const i = Math.floor(Math.random() * openers.length);
+      return polishSentence(`${openers[i]} ${reasons[i]}`, false);
+    },
+    () => {
+      const qs = [
+        'How long has our town museum kept',
+        'Why do hikers check weather before',
+        'What helped your sister pick science',
+        'Which subway line reaches our airport fastest'
+      ];
+      const ends = [
+        'old postcards in archives',
+        'hiking steep autumn trails',
+        'during her second year',
+        'on rainy winter nights'
+      ];
+      const i = Math.floor(Math.random() * qs.length);
+      return polishSentence(`${qs[i]} ${ends[i]}`, true);
+    },
+    () => {
+      const actors = ['Our program director', 'The lead architect', 'My lab advisor', 'The band conductor'];
+      const actions = [
+        'split that big project into weekly steps',
+        'kept every early sketch in dated folders',
+        'explained why small checks prevent costly errors',
+        'asked student players to watch subtle tempos'
+      ];
+      return polishSentence(`${pickRandom(actors)} ${pickRandom(actions)}`, false);
     }
   ],
 
@@ -913,18 +998,66 @@ const LT_PATTERNS = {
     },
     () => {
       const openers = [
-        'Even though the project seemed challenging at first,',
-        'Although the conference schedule changed twice last week,',
-        'While early survey results looked somewhat uncertain,',
-        'Although our lab supplies arrived behind schedule,'
+        'Though the assignment looked difficult early,',
+        'Although our schedule shifted twice Monday,',
+        'While initial survey scores looked slightly low,',
+        'Although lab supplies arrived days late,'
       ];
       const closes = [
-        'our small team met Friday noon deadlines',
-        'the student group finished every section smoothly',
-        'every member delivered strong slides before noon',
-        'volunteers completed all repairs ahead of schedule'
+        'our small team met Friday deadlines',
+        'student writers finished chapters smoothly',
+        'every presenter showed clear slides Tuesday',
+        'technicians finished repairs ahead of time'
       ];
       return polishSentence(`${pickRandom(openers)} ${pickRandom(closes)}`, false);
+    },
+    () => {
+      const stems = [
+        'Why do rural clinics now offer weekend',
+        'What happens when towns ignore aging sea',
+        'How did museum staff draw younger guests',
+        'When should graduating seniors submit forms for'
+      ];
+      const ends = [
+        'checkups for families far from hospitals',
+        'walls along busy oceanfront boat docks',
+        'without turning galleries into noisy arcades',
+        'paid internships toward spring degree credits'
+      ];
+      const i = Math.floor(Math.random() * stems.length);
+      return polishSentence(`${stems[i]} ${ends[i]}`, true);
+    },
+    () => {
+      const groups = [
+        'Growing fresh herbs inside sunny windows',
+        'Checking train alerts before leaving home',
+        'Carrying steel bottles rather than plastic',
+        'Teaching younger students bike safety rules'
+      ];
+      const payoffs = [
+        'adds real flavor to weekday home dinners',
+        'helps commuters avoid delays on busy trains',
+        'cuts litter sharply across parks and fields',
+        'encourages steady riding along quiet town streets'
+      ];
+      const i = Math.floor(Math.random() * groups.length);
+      return polishSentence(`${groups[i]} ${payoffs[i]}`, false);
+    },
+    () => {
+      const intros = [
+        'Recent library surveys show evening visits',
+        'Contrary to doubts, downtown walking plazas',
+        'Through stormy autumn weeks, island crews',
+        'Among college graduates surveyed, practical budget'
+      ];
+      const conclusions = [
+        'rose twenty percent after late hours started',
+        'boosted weekly sales at small family bakeries',
+        'worked extra shifts keeping ferry routes moving',
+        'courses ranked among their most useful classes'
+      ];
+      const i = Math.floor(Math.random() * intros.length);
+      return polishSentence(`${intros[i]} ${conclusions[i]}`, false);
     }
   ],
 
@@ -956,7 +1089,7 @@ const LT_PATTERNS = {
         'Whenever cleaner transit links suburbs with downtown,'
       ];
       const results = [
-        'downtown air stays cleaner through warm summers',
+        'local air stays cleaner through warm summers',
         'residents enjoy quieter streets during evening commutes',
         'fewer commuters sit idle in morning traffic',
         'families save money on weekly fuel costs'
@@ -994,7 +1127,152 @@ const LT_PATTERNS = {
         'Sharing accurate research data across borders helps medical teams respond faster to new seasonal illnesses'
       ];
       return polishSentence(pickRandom(statements), false);
+    },
+    () => {
+      const setups = [
+        'Contrary to doubts, shaded bike paths downtown',
+        'Rather than tossing broken tools, repair workshops',
+        'Instead of only using written quizzes, teachers',
+        'Before building wider highway lanes, transit planners compare'
+      ];
+      const ends = [
+        'boosted corner bakery sales across nearby districts',
+        'teach neighbors practical ways to fix appliances',
+        'invite students to discuss everyday cultural topics',
+        'how regional train lines move riders cheaply'
+      ];
+      const i = Math.floor(Math.random() * setups.length);
+      return polishSentence(`${setups[i]} ${ends[i]}`, false);
+    },
+    () => {
+      const qs = [
+        'Why do city architects save brick walls while upgrading',
+        'How can small museums welcome crowds without losing',
+        'How much do flexible morning shifts cut traffic jams',
+        'What lessons can builders learn from wooden homes that'
+      ];
+      const ends = [
+        'old pipes and wiring inside halls',
+        'scholarly depth behind their permanent galleries',
+        'across crowded bridges during winter commutes',
+        'survived fierce storms along northern shores'
+      ];
+      const i = Math.floor(Math.random() * qs.length);
+      return polishSentence(`${qs[i]} ${ends[i]}`, true);
     }
+  ]
+};
+
+const LISTEN_TYPE_CURATED_EXTRA = {
+  1: [
+    'I forgot my jacket at home.',
+    'The coffee tastes very fresh today.',
+    'Who left this blue folder here?',
+    'Winter arrives early in this town.',
+    'My neighbor walks two friendly dogs.',
+    'We booked three window seats together.',
+    'That green backpack looks quite heavy.',
+    'Everyone cheered after the short speech.',
+    'Have you met our new neighbor?',
+    'Dark clouds are gathering quickly outside.',
+    'Her sister plays piano after school.',
+    'Those tomatoes look ripe and sweet.',
+    'Dinner will be ready very soon.',
+    'Why did the alarm ring twice?',
+    'A bright rainbow appeared above town.',
+    'Someone knocked loudly on the door.',
+    'This warm blanket feels remarkably soft.',
+    'Most passengers waited calmly inside.',
+    'Please keep the hallway door shut.',
+    'They planted yellow tulips near the gate.'
+  ],
+  2: [
+    'I usually brew green tea before opening my laptop.',
+    'Heavy traffic near the bridge slowed down morning commuters.',
+    'Have you already chosen a topic for Tuesday?',
+    'A friendly cashier helped us pack the groceries quickly.',
+    'Warm sunlight streamed through the kitchen window all morning.',
+    'Several students stayed late to rehearse their group presentation.',
+    'Remember to zip your backpack before walking outside today.',
+    'The downtown bookstore ordered fifty extra copies last week.',
+    'Nobody noticed that the garden gate was left open.',
+    'Wearing comfortable shoes makes city walking tours much nicer.',
+    'My cousin taught herself basic Spanish during college.',
+    'Both elevators in the apartment building are working again.',
+    'Spring flowers always bring bright color to quiet streets.',
+    'Would anyone like an extra cup of black coffee?',
+    'Cleaning out the old closet took the entire afternoon.',
+    'That new restaurant serves warm soup and crusty bread.',
+    'Passengers should keep their boarding passes ready for inspection.',
+    'Her painting won second prize at the county fair.',
+    'Almost everyone agreed that the short film ended nicely.',
+    'Our dog always waits patiently beside the front window.'
+  ],
+  3: [
+    'The campus orchestra performed an inspiring concert for graduating seniors.',
+    'Instead of driving downtown, we decided to take the subway.',
+    'Have you visited the botanical garden since the new greenhouse opened?',
+    'Reading mystery novels on rainy evenings helps many people unwind quickly.',
+    'Several apartment buildings along Oak Avenue installed solar water heaters.',
+    'An early frost damaged half the apple crop across rural valleys.',
+    'Why do most tourists prefer visiting coastal towns during early autumn?',
+    'Writing down a short grocery list keeps shoppers from forgetting essentials.',
+    'Our biology professor brought three interesting fossils into the morning lecture.',
+    'Without proper ventilation, small basement rooms easily feel damp in summer.',
+    'Many runners stretch carefully before jogging along the shaded river trail.',
+    'Someone hung handmade paper lanterns across the quiet brick courtyard.',
+    'Switching off unnecessary computer screens saves electricity overnight in large offices.',
+    'A sudden power failure forced the corner bakery to close early.',
+    'Did the travel agent confirm which hotel includes free airport shuttles?',
+    'Cooking homemade meals together teaches young children healthy kitchen habits early.',
+    'Narrow cobblestone lanes wind steeply upward toward the old hilltop clock tower.',
+    'Volunteers sorted donated winter coats inside the crowded gymnasium every afternoon.',
+    'Fresh mountain air made our morning hike feel remarkably refreshing.',
+    'Everyone applauded warmly when the retired coach walked onto the stage.'
+  ],
+  4: [
+    'Because the mountain trail stayed muddy after rainfall, hikers turned back early.',
+    'Neighborhood residents signed a petition asking the city for slower traffic speeds.',
+    'Can someone explain why the regional train schedule keeps changing every month?',
+    'Packing light clothing layers lets travelers adjust easily when coastal winds arrive.',
+    'During the annual art fair, local potters demonstrated traditional clay glazing methods.',
+    'Freshly roasted beans gave the small diner a warm, welcoming aroma outside.',
+    'Parents often encourage high school students to explore several careers before graduation.',
+    'Moving the weekly farmers market indoors protected fresh vegetables from freezing winds.',
+    'Anyone borrowing lab equipment must record their full name on the sheet.',
+    'Long-distance buses usually depart much earlier on holiday weekends than normal weekdays.',
+    'Listening actively during group meetings prevents small misunderstandings from growing much larger.',
+    'Our chemistry teacher used everyday kitchen ingredients to demonstrate basic acid reactions.',
+    'Wide glass windows allow gentle winter sunlight to warm the reading room.',
+    'Despite heavy weekend crowds, the museum staff kept ticket lines moving smoothly.',
+    'Few travelers realize how dramatically desert temperatures can drop after sunset.',
+    'Checking tire pressure once a month noticeably reduces fuel use on highways.',
+    'Every applicant should upload two short letters of recommendation before the deadline.',
+    'Restoring old wooden benches along the harbor gave visitors better sunset views.',
+    'Why did the department postpone its guest lecture until early next semester?',
+    'Modern hearing aids filter out background noise while clarifying nearby human voices.'
+  ],
+  5: [
+    'Unless the neighborhood bookstore finds lower rent soon, its owners may move online completely.',
+    'Learning how to cook simple pantry meals saves college students money across the semester.',
+    'Wait until the afternoon ferry docks completely before stepping onto the narrow wooden pier.',
+    'Many coastal towns raise protective dunes each autumn before winter storms reach the shoreline.',
+    'Good editors trim unnecessary adjectives so that every important argument stands out with clarity.',
+    'Walking twenty minutes right after dinner often helps people sleep more deeply at night.',
+    'Whenever sudden fog rolls over the harbor, cargo ships slow down to safe speeds.',
+    'Providing reliable childcare near workplaces allows more parents to accept full-time job offers confidently.',
+    'Although online reviews seem helpful, talking directly with previous customers gives a clearer picture.',
+    'Installing automatic faucets in school restrooms cut daily campus water consumption nearly in half.',
+    'Young musicians improve their timing quickly when they practice alongside an experienced ensemble regularly.',
+    'Public parks designed with winding paths invite older residents to walk safely every afternoon.',
+    'Could anyone explain why the southern highway bridge remained closed long after sunrise today?',
+    'Keeping detailed notebooks helps garden owners remember which vegetables thrived during cool rainy summers.',
+    'Rather than buying brand-new textbooks every fall, frugal students often trade used editions.',
+    'Careful soil testing prevents local farmers from spreading too much fertilizer onto nearby fields.',
+    'When airport workers communicate delays honestly, frustrated passengers usually stay much calmer at gates.',
+    'Blending traditional brick buildings with shaded walking plazas has made the downtown feel lively.',
+    'Before voting on any regional budget plan, committee members examine every expense line carefully.',
+    'Shared neighborhood tool sheds help families complete weekend home repairs without buying costly machines.'
   ]
 };
 
@@ -1031,24 +1309,95 @@ const READ_ALOUD_EXTRAS = {
   ]
 };
 
+const lastLtPatternByLevel = new Map();
+const lastRaPatternByLevel = new Map();
+const recentLtOpenings = [];
+
+function recordRecentLtOpening(sentence) {
+  const first = String(sentence || '').trim().toLowerCase().split(/\s+/)[0] || '';
+  if (!first) return;
+  recentLtOpenings.push(first);
+  if (recentLtOpenings.length > 5) recentLtOpenings.shift();
+}
+
+function getOpeningWord(sentence) {
+  return String(sentence || '').trim().toLowerCase().split(/\s+/)[0] || '';
+}
+
 function generateInfiniteListenType(difficulty = 3, seenIds = new Set(), usedIds = new Set()) {
   const diff = Math.max(1, Math.min(5, Math.round(Number(difficulty) || 3)));
   const [minW, maxW] = LISTEN_TYPE_WORD_RANGES[diff] || [7, 11];
-  const builders = LT_PATTERNS[diff] || LT_PATTERNS[3];
-
-  for (let attempt = 0; attempt < 80; attempt++) {
-    const builder = builders[attempt % builders.length];
-    const sentence = builder();
-    if (!sentence || /\d/.test(sentence)) continue;
+  const curatedPool = shuffleArray(LISTEN_TYPE_CURATED_EXTRA[diff] || []);
+  const availableCurated = curatedPool.filter((sentence) => {
     const wc = countWords(sentence);
-    if (wc < minW || wc > maxW) continue;
-    const id = `inf_lt_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
-    if (seenIds.has(id) || usedIds.has(id)) continue;
+    if (wc < minW || wc > maxW) return false;
+    const id = `inf_lt_c${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
+    return !seenIds.has(id) && !usedIds.has(id);
+  });
+
+  // Blend natural standalone curated sentences (~55%) with combinatorial structures for wide variety
+  if (availableCurated.length > 0 && Math.random() < 0.55) {
+    const freshOpening = availableCurated.find((s) => !recentLtOpenings.includes(getOpeningWord(s)));
+    const picked = freshOpening || availableCurated[0];
+    const id = `inf_lt_c${diff}_${hashSentenceKey(picked.toLowerCase())}`;
+    recordRecentLtOpening(picked);
     return {
       id,
       type: 'listen_type',
       difficulty: diff,
-      sentence,
+      sentence: picked,
+      isInfiniteGenerated: true
+    };
+  }
+
+  const builders = LT_PATTERNS[diff] || LT_PATTERNS[3];
+  const lastIdx = lastLtPatternByLevel.get(diff);
+  const allIndices = builders.map((_, i) => i);
+  const preferredOrder = shuffleArray(allIndices.filter((i) => i !== lastIdx));
+  if (lastIdx !== undefined && allIndices.includes(lastIdx)) preferredOrder.push(lastIdx);
+
+  let fallbackCandidate = null;
+  for (let pass = 0; pass < 10; pass++) {
+    for (const idx of preferredOrder) {
+      const sentence = builders[idx]();
+      if (!sentence || /\d/.test(sentence)) continue;
+      const wc = countWords(sentence);
+      if (wc < minW || wc > maxW) continue;
+      const id = `inf_lt_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
+      if (seenIds.has(id) || usedIds.has(id)) continue;
+      if (!fallbackCandidate) fallbackCandidate = { id, idx, sentence };
+      if (recentLtOpenings.includes(getOpeningWord(sentence))) continue;
+      lastLtPatternByLevel.set(diff, idx);
+      recordRecentLtOpening(sentence);
+      return {
+        id,
+        type: 'listen_type',
+        difficulty: diff,
+        sentence,
+        isInfiniteGenerated: true
+      };
+    }
+    preferredOrder.push(...shuffleArray(allIndices));
+  }
+  if (fallbackCandidate) {
+    lastLtPatternByLevel.set(diff, fallbackCandidate.idx);
+    recordRecentLtOpening(fallbackCandidate.sentence);
+    return {
+      id: fallbackCandidate.id,
+      type: 'listen_type',
+      difficulty: diff,
+      sentence: fallbackCandidate.sentence,
+      isInfiniteGenerated: true
+    };
+  }
+  if (availableCurated.length > 0) {
+    const picked = availableCurated[0];
+    recordRecentLtOpening(picked);
+    return {
+      id: `inf_lt_c${diff}_${hashSentenceKey(picked.toLowerCase())}`,
+      type: 'listen_type',
+      difficulty: diff,
+      sentence: picked,
       isInfiniteGenerated: true
     };
   }
@@ -1058,25 +1407,39 @@ function generateInfiniteListenType(difficulty = 3, seenIds = new Set(), usedIds
 function generateInfiniteReadAloud(difficulty = 3, seenIds = new Set(), usedIds = new Set()) {
   const diff = Math.max(1, Math.min(5, Math.round(Number(difficulty) || 3)));
   const [minW, maxW] = READ_ALOUD_WORD_RANGES[diff] || [10, 15];
-  const bankExtras = READ_ALOUD_EXTRAS[diff] || READ_ALOUD_EXTRAS[3];
+  const bankExtras = shuffleArray(READ_ALOUD_EXTRAS[diff] || READ_ALOUD_EXTRAS[3]);
   const builders = LT_PATTERNS[Math.min(5, Math.max(2, diff + 1))] || LT_PATTERNS[3];
+  const lastIdx = lastRaPatternByLevel.get(diff);
+  const indices = shuffleArray(builders.map((_, i) => i).filter((i) => i !== lastIdx));
+  if (lastIdx !== undefined && builders[lastIdx]) indices.push(lastIdx);
 
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const sentence = attempt < bankExtras.length * 2 && Math.random() < 0.35
-      ? pickRandom(bankExtras)
-      : builders[attempt % builders.length]();
-    if (!sentence || /\d/.test(sentence) || sentence.endsWith('?')) continue;
-    const wc = countWords(sentence);
-    if (wc < minW || wc > maxW) continue;
-    const id = `inf_ra_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
-    if (seenIds.has(id) || usedIds.has(id)) continue;
-    return {
-      id,
-      type: 'read_aloud',
-      difficulty: diff,
-      sentence,
-      isInfiniteGenerated: true
-    };
+  if (Math.random() < 0.4) {
+    for (const sentence of bankExtras) {
+      const wc = countWords(sentence);
+      if (wc < minW || wc > maxW) continue;
+      const id = `inf_ra_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
+      if (seenIds.has(id) || usedIds.has(id)) continue;
+      return { id, type: 'read_aloud', difficulty: diff, sentence, isInfiniteGenerated: true };
+    }
+  }
+
+  for (let pass = 0; pass < 8; pass++) {
+    for (const idx of indices) {
+      const sentence = builders[idx]();
+      if (!sentence || /\d/.test(sentence) || sentence.endsWith('?')) continue;
+      const wc = countWords(sentence);
+      if (wc < minW || wc > maxW) continue;
+      const id = `inf_ra_L${diff}_${hashSentenceKey(sentence.toLowerCase())}`;
+      if (seenIds.has(id) || usedIds.has(id)) continue;
+      lastRaPatternByLevel.set(diff, idx);
+      return {
+        id,
+        type: 'read_aloud',
+        difficulty: diff,
+        sentence,
+        isInfiniteGenerated: true
+      };
+    }
   }
   return pickQuestionFromBank('read_aloud', diff, usedIds, { seenIds });
 }
