@@ -394,41 +394,157 @@ export function gradeReadComplete(item, userBlanks = []) {
   };
 }
 
+function cleanListenWord(tok) {
+  return String(tok || '')
+    .replace(/[’‘`]/g, "'")
+    .toLowerCase()
+    .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, '')
+    .replace(/-/g, '');
+}
+
 export function gradeListenType(item, userText) {
-  const normTarget = normalizeText(item.sentence);
-  const normUser = normalizeText(userText);
-  if (!normUser) {
+  const rawTargetTokens = String(item?.sentence || '').trim().split(/\s+/).filter(Boolean);
+  const targetCleanPairs = rawTargetTokens
+    .map((raw) => ({ raw, norm: cleanListenWord(raw) }))
+    .filter((p) => p.norm);
+  const targetNorms = targetCleanPairs.map((p) => p.norm);
+  const hyphenTargets = new Set(targetNorms);
+
+  const rawUserTokens = String(userText || '').trim().split(/\s+/).filter(Boolean);
+  const initialUserNorms = rawUserTokens.map(cleanListenWord).filter(Boolean);
+  // Merge adjacent user tokens when they split a hyphenated target word (e.g. "full time" -> "fulltime")
+  const userNorms = [];
+  for (let i = 0; i < initialUserNorms.length; i++) {
+    if (
+      i + 1 < initialUserNorms.length &&
+      hyphenTargets.has(`${initialUserNorms[i]}${initialUserNorms[i + 1]}`) &&
+      !hyphenTargets.has(initialUserNorms[i])
+    ) {
+      userNorms.push(`${initialUserNorms[i]}${initialUserNorms[i + 1]}`);
+      i += 1;
+    } else {
+      userNorms.push(initialUserNorms[i]);
+    }
+  }
+
+  if (!userNorms.length) {
+    const emptyDiff = targetCleanPairs.map((p) => ({
+      raw: p.raw,
+      expected: p.norm,
+      got: '',
+      ok: false,
+      kind: 'miss',
+      sim: 0
+    }));
     return {
       type: 'listen_type',
+      status: 'wrong',
       correct: false,
+      partial: false,
       pctScore: 0,
       detScore: 25,
-      wordDiff: [],
+      wordDiff: emptyDiff,
+      extraWords: [],
       expected: item.sentence,
       userSummary: '(empty)'
     };
   }
-  const targetWords = normTarget.split(' ').filter(Boolean);
-  const userWords = normUser.split(' ').filter(Boolean);
-  const charDist = levenshtein(normUser, normTarget);
-  const charSim = Math.max(0, 1 - charDist / Math.max(1, normTarget.length));
 
-  let wordMatches = 0;
-  const maxLen = Math.max(targetWords.length, userWords.length);
-  const wordDiff = targetWords.map((w, idx) => {
-    const match = userWords[idx] === w;
-    if (match) wordMatches += 1;
-    return { expected: w, got: userWords[idx] || '', ok: match };
-  });
-  const wordSim = maxLen ? wordMatches / targetWords.length : 0;
-  const pctScore = Math.round((charSim * 0.65 + wordSim * 0.35) * 100);
+  const m = targetNorms.length;
+  const n = userNorms.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  const simGrid = Array.from({ length: m }, (_, i) =>
+    Array.from({ length: n }, (_, j) => {
+      const a = targetNorms[i];
+      const b = userNorms[j];
+      if (a === b) return 1;
+      const d = levenshtein(a, b);
+      return Math.max(0, 1 - d / Math.max(1, a.length, b.length));
+    })
+  );
+
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const sim = simGrid[i - 1][j - 1];
+      const subCost = sim === 1 ? 0 : (sim >= 0.5 ? 1 - sim * 0.45 : 1.35);
+      dp[i][j] = Math.min(
+        dp[i - 1][j - 1] + subCost,
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1
+      );
+    }
+  }
+
+  const aligned = new Array(m);
+  const extraWords = [];
+  let i = m;
+  let j = n;
+  const eps = 1e-6;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0) {
+      const sim = simGrid[i - 1][j - 1];
+      const subCost = sim === 1 ? 0 : (sim >= 0.5 ? 1 - sim * 0.45 : 1.35);
+      if (Math.abs(dp[i][j] - (dp[i - 1][j - 1] + subCost)) < eps) {
+        aligned[i - 1] = {
+          raw: targetCleanPairs[i - 1].raw,
+          expected: targetNorms[i - 1],
+          got: userNorms[j - 1],
+          ok: sim === 1,
+          kind: sim === 1 ? 'ok' : 'sub',
+          sim
+        };
+        i -= 1;
+        j -= 1;
+        continue;
+      }
+    }
+    if (i > 0 && Math.abs(dp[i][j] - (dp[i - 1][j] + 1)) < eps) {
+      aligned[i - 1] = {
+        raw: targetCleanPairs[i - 1].raw,
+        expected: targetNorms[i - 1],
+        got: '',
+        ok: false,
+        kind: 'miss',
+        sim: 0
+      };
+      i -= 1;
+    } else {
+      extraWords.unshift(userNorms[j - 1]);
+      j -= 1;
+    }
+  }
+
+  const wordDiff = aligned;
+  const exactMatches = wordDiff.filter((w) => w.ok).length;
+  const closeCredit = wordDiff.reduce((sum, w) => sum + (w.ok ? 1 : (w.kind === 'sub' ? w.sim * 0.65 : 0)), 0);
+  const isExact = m > 0 && exactMatches === m && extraWords.length === 0;
+
+  const wordScore = closeCredit / Math.max(1, m + extraWords.length);
+  const compactTarget = targetNorms.join(' ');
+  const compactUser = userNorms.join(' ');
+  const charDist = levenshtein(compactUser, compactTarget);
+  const charSim = Math.max(0, 1 - charDist / Math.max(1, compactTarget.length, compactUser.length));
+
+  const pctScore = isExact
+    ? 100
+    : Math.min(99, Math.max(0, Math.round((wordScore * 0.78 + charSim * 0.22) * 100)));
+
+  const status = isExact
+    ? 'correct'
+    : (exactMatches >= 1 && pctScore >= 50 ? 'partial' : 'wrong');
 
   return {
     type: 'listen_type',
-    correct: pctScore >= 95,
+    status,
+    correct: status === 'correct',
+    partial: status === 'partial',
     pctScore,
     detScore: pctToDetScore(pctScore, item.difficulty || 3, 'listen_type'),
     wordDiff,
+    extraWords,
     expected: item.sentence,
     userSummary: userText
   };

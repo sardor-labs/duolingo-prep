@@ -3084,6 +3084,494 @@ function startInteractiveReadingPractice(useAi) {
   });
 }
 
+function formatListenTypeDiffHtml(result) {
+  const diff = result?.wordDiff || [];
+  if (!diff.length) return escapeHtml(result?.expected || '');
+  return diff.map((w) => {
+    const token = String(w.raw || w.expected || '');
+    if (w.ok) return escapeHtml(token);
+    const m = token.match(/^(.*?)([.,!?;:]*)$/);
+    const core = m ? m[1] : token;
+    const punct = m ? m[2] : '';
+    return `<span class="det-lt-miss-word">${escapeHtml(core)}</span>${escapeHtml(punct)}`;
+  }).join(' ');
+}
+
+function startListenTypePractice(useAi) {
+  unlockSpeech();
+  const meta = getQuestionTypeMeta('listen_type');
+  const totalItems = meta.sessionLength || 6;
+  const durationSec = meta.durationSec || 60;
+  const sessionStartedAt = Date.now();
+  const usedIds = new Set();
+  const seenIds = getSeenIds('listen_type');
+  const maxKeep = Math.max(1, getBankCapacity('listen_type') - 1);
+  const sessionResults = [];
+
+  let currentIndex = 0;
+  let currentDiff = practiceDifficulty === 'adaptive' ? 1 : Number(practiceDifficulty);
+  let soundOn = loadState().settings.soundEnabled !== false;
+  let aborted = false;
+  let loaderTimer = null;
+  let itemTimerId = null;
+  let autoPlayTimer = null;
+  let focusTimer = null;
+  let finishDotsTimer = null;
+  let drawerKeyTimer = null;
+  let continueKeyListener = null;
+  let prefetchedNext = null;
+
+  topNavEl?.classList.add('hidden');
+  mainEl?.classList.add('arena-mode');
+
+  const clearItemTimers = () => {
+    if (loaderTimer) { clearTimeout(loaderTimer); loaderTimer = null; }
+    if (itemTimerId) { itemTimerId.stop?.(); itemTimerId = null; }
+    if (autoPlayTimer) { clearTimeout(autoPlayTimer); autoPlayTimer = null; }
+    if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }
+    if (finishDotsTimer) { clearTimeout(finishDotsTimer); finishDotsTimer = null; }
+    if (drawerKeyTimer) { clearTimeout(drawerKeyTimer); drawerKeyTimer = null; }
+    if (continueKeyListener) {
+      document.removeEventListener('keydown', continueKeyListener);
+      continueKeyListener = null;
+    }
+    stopSpeaking();
+  };
+
+  practiceCleanup = () => {
+    aborted = true;
+    clearItemTimers();
+  };
+
+  const prefetchAiItem = (idx, diff) => {
+    const s = loadState().settings;
+    if (!useAi || !s.apiKey || idx >= totalItems) {
+      prefetchedNext = null;
+      return;
+    }
+    prefetchedNext = {
+      index: idx,
+      difficulty: diff,
+      promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: 'listen_type', difficulty: diff }).catch(() => null)
+    };
+    return prefetchedNext.promise;
+  };
+
+  mainEl.innerHTML = getOwlLoaderHtml();
+
+  const renderCompletion = () => {
+    clearItemTimers();
+    if (aborted) return;
+
+    const totalSec = Math.max(1, Math.round((Date.now() - sessionStartedAt) / 1000));
+    const avgPct = sessionResults.length
+      ? Math.round(sessionResults.reduce((s, r) => s + r.result.pctScore, 0) / sessionResults.length)
+      : 0;
+    const exactCount = sessionResults.filter((r) => r.result.status === 'correct' || r.result.correct).length;
+    const partialCount = sessionResults.filter((r) => r.result.status === 'partial' || r.result.partial).length;
+    const sessionDetScore = estimateAbilityIRT(sessionResults.map((r) => ({
+      type: 'listen_type',
+      difficulty: r.item.difficulty || 3,
+      pctScore: r.result.pctScore
+    })));
+    const rangeLow = Math.max(10, sessionDetScore - 5);
+    const rangeHigh = Math.min(160, sessionDetScore + 5);
+
+    if (sessionResults.length > 0) {
+      recordPracticeAttempt({
+        type: 'listen_type',
+        detScore: sessionDetScore,
+        pctScore: avgPct,
+        timeSec: totalSec
+      });
+      syncChrome();
+    }
+
+    playCompleteSound(soundOn);
+    const reviewItems = sessionResults.filter((r) => r.result.status !== 'correct' && !r.result.correct);
+
+    mainEl.innerHTML = `
+      <div class="det-rs-complete">
+        <div class="det-rs-complete-body">
+          ${getCompleteCardsSvg()}
+          <h2 class="det-rs-complete-title">Practice complete! Keep it up!</h2>
+          <p class="det-rs-complete-sub">${exactCount}/${sessionResults.length} exact${partialCount > 0 ? ` · ${partialCount} partially correct` : ''} · ${avgPct}% · DET Band ${sessionDetScore} (${rangeLow}–${rangeHigh})</p>
+          ${reviewItems.length > 0 ? `
+            <button type="button" id="dp-lt-missed-btn" class="det-rs-missed-toggle">
+              Review ${reviewItems.length} ${reviewItems.length === 1 ? 'sentence' : 'sentences'}
+            </button>
+            <div id="dp-lt-missed-panel" class="det-rs-missed-panel hidden">
+              ${reviewItems.map((m) => `
+                <div class="det-rs-missed-row" style="text-align:left;">
+                  <div><strong>${formatListenTypeDiffHtml(m.result)}</strong></div>
+                  <div style="color:#777777;font-size:13px;margin-top:2px;">You typed: ${escapeHtml(m.result.userSummary || '(empty)')}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+        <div class="det-rs-complete-footer">
+          <button type="button" id="dp-lt-done" class="det-btn-blue">DONE</button>
+        </div>
+      </div>
+    `;
+
+    const missedBtn = mainEl.querySelector('#dp-lt-missed-btn');
+    const missedPanel = mainEl.querySelector('#dp-lt-missed-panel');
+    missedBtn?.addEventListener('click', () => missedPanel?.classList.toggle('hidden'));
+
+    const finishSession = () => {
+      playTapSound(soundOn);
+      navigate('practice');
+    };
+
+    mainEl.querySelector('#dp-lt-done').addEventListener('click', finishSession);
+    continueKeyListener = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        finishSession();
+      }
+    };
+    document.addEventListener('keydown', continueKeyListener);
+  };
+
+  const launchArena = () => {
+    if (aborted) return;
+
+    mainEl.innerHTML = `
+      <div class="det-rs-shell">
+        <header class="det-rs-header">
+          <div class="det-rs-header-inner">
+            <div class="det-rs-timer-group">
+              <span class="det-rs-timer-clock" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.1"/>
+                  <path d="M12 7.5V12.5L15 14.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span id="dp-lt-timer" class="det-rs-timer-val">1:00</span>
+              <span class="det-rs-timer-sub"><span>for this</span><span>question</span></span>
+            </div>
+            <div class="det-rs-header-actions">
+              <span id="dp-lt-level" class="tag" style="font-size:12px;">Level ${currentDiff}/5</span>
+              <button type="button" id="dp-lt-sound" class="det-rs-icon-btn" title="Toggle Sound">${soundOn ? '🔊' : '🔇'}</button>
+              <button type="button" id="dp-lt-exit" class="det-rs-icon-btn" title="Exit Practice" aria-label="Exit">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="det-timer-bar-track"><div id="dp-lt-bar" class="det-timer-bar-fill"></div></div>
+        </header>
+        <main class="det-lt-stage">
+          <div class="det-lt-wrap">
+            <h2 class="det-lt-title">Type what you hear</h2>
+            <button type="button" id="dp-lt-play" class="det-lt-speaker" aria-label="Play audio">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4.5 9.2H8.4L13.6 4.8V19.2L8.4 14.8H4.5V9.2Z" fill="#FFFFFF"/>
+                <path d="M16.4 8.3C18.2 10.1 18.2 13.9 16.4 15.7" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
+                <path d="M19.1 5.9C21.9 9 21.9 15 19.1 18.1" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
+              </svg>
+            </button>
+            <div id="dp-lt-replays" class="det-lt-replays">REPLAYS LEFT: 3</div>
+            <textarea id="dp-lt-input" class="det-lt-textarea" placeholder="Your response" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+          </div>
+        </main>
+        <div id="dp-lt-submit-bar" class="det-lt-submit-bar">
+          <div class="det-lt-submit-inner">
+            <button type="button" id="dp-lt-submit" class="det-btn-blue" disabled>SUBMIT</button>
+          </div>
+        </div>
+        <div id="dp-lt-drawer" class="det-rs-drawer hidden"></div>
+      </div>
+    `;
+
+    const timerEl = mainEl.querySelector('#dp-lt-timer');
+    const barEl = mainEl.querySelector('#dp-lt-bar');
+    const levelEl = mainEl.querySelector('#dp-lt-level');
+    const playBtn = mainEl.querySelector('#dp-lt-play');
+    const replaysEl = mainEl.querySelector('#dp-lt-replays');
+    const textarea = mainEl.querySelector('#dp-lt-input');
+    const submitBarEl = mainEl.querySelector('#dp-lt-submit-bar');
+    const submitBtnEl = mainEl.querySelector('#dp-lt-submit');
+    const drawerEl = mainEl.querySelector('#dp-lt-drawer');
+    const soundBtn = mainEl.querySelector('#dp-lt-sound');
+
+    mainEl.querySelector('#dp-lt-exit').addEventListener('click', () => navigate('practice'));
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? '🔊' : '🔇';
+      updateSettings({ soundEnabled: soundOn });
+    });
+
+    let activeSubmitHandler = null;
+    let activePlayHandler = null;
+    submitBtnEl.addEventListener('click', () => {
+      if (activeSubmitHandler) activeSubmitHandler(false);
+    });
+    playBtn.addEventListener('click', () => {
+      unlockSpeech();
+      if (activePlayHandler) activePlayHandler();
+    });
+    textarea.addEventListener('input', () => {
+      if (!textarea.readOnly) {
+        submitBtnEl.disabled = !textarea.value.trim();
+      }
+    });
+    textarea.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!textarea.readOnly && !submitBtnEl.disabled && activeSubmitHandler) {
+          activeSubmitHandler(false);
+        }
+      }
+    });
+
+    const loadItem = async () => {
+      if (aborted) return;
+      clearItemTimers();
+
+      if (currentIndex >= totalItems) {
+        renderCompletion();
+        return;
+      }
+
+      if (levelEl) levelEl.textContent = `Level ${currentDiff}/5 · ${currentIndex + 1}/${totalItems}`;
+
+      const settings = loadState().settings;
+      const lang = settings.uiLang || 'uz';
+      let item = null;
+
+      if (useAi && settings.apiKey) {
+        if (prefetchedNext && prefetchedNext.index === currentIndex && prefetchedNext.difficulty === currentDiff) {
+          item = await prefetchedNext.promise;
+        }
+        if (!item) {
+          try {
+            item = await generateQuestion({ apiKey: settings.apiKey, model: settings.model, type: 'listen_type', difficulty: currentDiff });
+          } catch (err) {
+            showToast(`${t(lang, 'aiFallbackNotice')} (${err.message})`, 'error');
+          }
+        }
+      }
+
+      if (!item) {
+        item = await generateInfiniteQuestion({ type: 'listen_type', difficulty: currentDiff, seenIds, usedIds });
+      }
+      if (!item) {
+        item = pickQuestionFromBank('listen_type', currentDiff, usedIds, { seenIds });
+      }
+      if (aborted || !item) return;
+
+      usedIds.add(item.id);
+      if (!item.isAiGenerated) {
+        seenIds.add(item.id);
+        markSeenIds('listen_type', [item.id], maxKeep);
+      }
+
+      let replaysLeft = 3;
+      let isPlaying = false;
+      let submitted = false;
+
+      textarea.value = '';
+      textarea.readOnly = false;
+      submitBtnEl.disabled = true;
+      submitBarEl.classList.remove('hidden');
+      drawerEl.className = 'det-rs-drawer hidden';
+      drawerEl.innerHTML = '';
+
+      const syncAudioUi = () => {
+        if (aborted || submitted) return;
+        replaysEl.textContent = `REPLAYS LEFT: ${replaysLeft}`;
+        playBtn.disabled = replaysLeft <= 0 || isPlaying;
+        playBtn.classList.toggle('playing', isPlaying);
+      };
+      syncAudioUi();
+
+      const playClip = () => {
+        if (aborted || submitted || replaysLeft <= 0 || isPlaying) return;
+        let consumed = false;
+        isPlaying = true;
+        syncAudioUi();
+        speakText(item.sentence, {
+          rate: settings.ttsRate || 1.0,
+          voiceName: settings.ttsVoice || '',
+          onStart: () => {
+            if (aborted || submitted) return;
+            if (!consumed) {
+              consumed = true;
+              replaysLeft = Math.max(0, replaysLeft - 1);
+            }
+            syncAudioUi();
+          },
+          onEnd: () => {
+            if (aborted || submitted) return;
+            isPlaying = false;
+            syncAudioUi();
+          },
+          onError: () => {
+            if (aborted || submitted) return;
+            isPlaying = false;
+            syncAudioUi();
+          }
+        });
+      };
+
+      activePlayHandler = playClip;
+      autoPlayTimer = setTimeout(() => { autoPlayTimer = null; playClip(); }, 180);
+      focusTimer = setTimeout(() => { focusTimer = null; if (!aborted && !submitted) textarea.focus(); }, 60);
+
+      const handleAnswer = async (timedOut = false) => {
+        if (submitted || aborted) return;
+        submitted = true;
+        activeSubmitHandler = null;
+        activePlayHandler = null;
+        clearItemTimers();
+
+        const answer = textarea.value;
+        textarea.readOnly = true;
+        textarea.blur();
+        playBtn.disabled = true;
+        playBtn.classList.remove('playing');
+
+        const result = await gradeAnyItem({ item, answer, settings });
+        if (aborted) return;
+
+        sessionResults.push({ item, result });
+
+        const outcome = result.status || (result.correct ? 'correct' : (result.partial ? 'partial' : 'wrong'));
+        if (timedOut && !String(answer || '').trim()) {
+          playTimeoutSound(soundOn);
+        } else if (outcome === 'correct') {
+          playCorrectSound(soundOn);
+        } else if (outcome === 'partial') {
+          playPartialSound(soundOn);
+        } else {
+          playWrongSound(soundOn);
+        }
+
+        submitBarEl.classList.add('hidden');
+
+        const badgeSvg = outcome === 'wrong'
+          ? `<svg width="14" height="14" viewBox="0 0 20 20" fill="none"><path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></svg>`
+          : `<svg width="16" height="16" viewBox="0 0 20 20" fill="none"><path d="M4.5 10.5L8.2 14.2L15.5 6.2" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+        const headingText = outcome === 'correct'
+          ? 'Correct!'
+          : (outcome === 'partial' ? 'Partially correct' : (timedOut && !String(answer || '').trim() ? 'Time is up!' : 'Incorrect'));
+        const ctaText = outcome === 'correct' ? 'CONTINUE' : 'GOT IT';
+
+        drawerEl.className = `det-rs-drawer ${outcome}`;
+        drawerEl.innerHTML = `
+          <div class="det-lt-drawer-inner">
+            <div class="det-lt-drawer-left">
+              <div class="det-rs-drawer-row">
+                <span class="det-rs-badge">${badgeSvg}</span>
+                <span class="det-rs-heading">${headingText}</span>
+              </div>
+              ${outcome !== 'correct' ? `
+                <div class="det-lt-answer-block">
+                  <div class="det-lt-answer-label">Correct Answer:</div>
+                  <div class="det-lt-answer-line">${formatListenTypeDiffHtml(result)}</div>
+                  ${result.extraWords?.length ? `<div class="det-lt-extra-note">Extra word${result.extraWords.length > 1 ? 's' : ''}: ${escapeHtml(result.extraWords.join(', '))}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+            <button type="button" id="dp-lt-cta" class="det-rs-cta">${ctaText}</button>
+          </div>
+        `;
+
+        if (!result.correct) {
+          addMistake({
+            type: 'listen_type',
+            prompt: item.sentence,
+            userAnswer: result.userSummary,
+            correctAnswer: result.expected,
+            note: 'Listen and Type'
+          });
+          syncChrome();
+        }
+
+        if (practiceDifficulty === 'adaptive') {
+          currentDiff = nextAdaptiveDifficulty(currentDiff, result.pctScore, { stepUpAt: 85, stepDownBelow: 60 });
+        }
+        if (useAi) prefetchAiItem(currentIndex + 1, currentDiff);
+
+        const ctaBtn = drawerEl.querySelector('#dp-lt-cta');
+        let proceeding = false;
+        const proceed = () => {
+          if (proceeding || aborted) return;
+          proceeding = true;
+          if (drawerKeyTimer) { clearTimeout(drawerKeyTimer); drawerKeyTimer = null; }
+          if (continueKeyListener) {
+            document.removeEventListener('keydown', continueKeyListener);
+            continueKeyListener = null;
+          }
+          const isLast = currentIndex + 1 >= totalItems;
+          if (isLast) {
+            ctaBtn.disabled = true;
+            ctaBtn.innerHTML = '<span class="det-loading-dots"><span></span><span></span><span></span></span>';
+            finishDotsTimer = setTimeout(() => {
+              finishDotsTimer = null;
+              if (!aborted) renderCompletion();
+            }, 420);
+          } else {
+            currentIndex += 1;
+            loadItem();
+          }
+        };
+
+        ctaBtn.addEventListener('click', proceed);
+        continueKeyListener = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            proceed();
+          }
+        };
+        drawerKeyTimer = setTimeout(() => {
+          drawerKeyTimer = null;
+          if (!aborted && !proceeding && continueKeyListener) {
+            document.addEventListener('keydown', continueKeyListener);
+          }
+        }, 0);
+      };
+
+      activeSubmitHandler = handleAnswer;
+
+      itemTimerId = createPrecisionTimer({
+        totalSec: durationSec,
+        urgentSec: 5,
+        onTick: (state) => applyTimerTickUi(timerEl, barEl, state),
+        onExpire: () => handleAnswer(true)
+      });
+    };
+
+    loadItem();
+  };
+
+  const settings = loadState().settings;
+  const minDelay = new Promise((resolve) => {
+    loaderTimer = setTimeout(() => {
+      loaderTimer = null;
+      resolve();
+    }, 480);
+  });
+
+  if (useAi && settings.apiKey) {
+    Promise.all([
+      minDelay,
+      prefetchAiItem(0, currentDiff) || Promise.resolve(null)
+    ]).then(() => {
+      if (!aborted) launchArena();
+    });
+  } else {
+    minDelay.then(() => {
+      if (!aborted) launchArena();
+    });
+  }
+}
+
 function startPracticeSession(typeId, useAi) {
   if (practiceCleanup) { practiceCleanup(); practiceCleanup = null; }
   if (typeId === 'read_select') {
@@ -3096,6 +3584,10 @@ function startPracticeSession(typeId, useAi) {
   }
   if (typeId === 'read_complete') {
     startReadCompletePractice(useAi);
+    return;
+  }
+  if (typeId === 'listen_type') {
+    startListenTypePractice(useAi);
     return;
   }
   if (typeId === 'interactive_reading') {

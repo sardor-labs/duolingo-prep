@@ -1813,13 +1813,20 @@ export function renderFeedbackCard({ item, result, lang = 'uz', onSaveMistake })
       </div>
     `;
   } else if (result.type === 'listen_type') {
+    const statusLabel = result.status === 'correct' || result.correct
+      ? `✅ ${lang === 'uz' ? 'To‘liq to‘g‘ri!' : 'Correct!'}`
+      : (result.status === 'partial' || result.partial
+        ? `🟡 ${lang === 'uz' ? 'Qisman to‘g‘ri (Partially correct)' : 'Partially correct'}`
+        : `❌ ${lang === 'uz' ? 'Xato' : 'Incorrect'}`);
     const words = (result.wordDiff || []).map((w) =>
-      `<span class="tag ${w.ok ? 'tag-speaking' : 'tag-danger'}" style="margin:2px;">${escapeHtml(w.expected)}${!w.ok && w.got ? ` ≠ ${escapeHtml(w.got)}` : ''}</span>`
+      `<span class="tag ${w.ok ? 'tag-speaking' : 'tag-danger'}" style="margin:2px;">${escapeHtml(w.raw || w.expected)}${!w.ok && w.got ? ` ≠ ${escapeHtml(w.got)}` : ''}</span>`
     ).join('');
     bodyHtml = `
       <div style="margin:12px 0;">
+        <div style="font-weight:800;margin-bottom:6px;">${statusLabel} · ${result.pctScore}%</div>
         <div><strong>${lang === 'uz' ? 'Asl gap:' : 'Correct sentence:'}</strong> ${escapeHtml(result.expected)}</div>
         <div style="margin-top:6px;"><strong>${lang === 'uz' ? 'Siz yozgan:' : 'You typed:'}</strong> ${escapeHtml(result.userSummary)}</div>
+        ${result.extraWords?.length ? `<div style="margin-top:4px;font-size:12.5px;color:#CD7900;"><strong>${lang === 'uz' ? 'Ortiqcha so‘zlar:' : 'Extra words:'}</strong> ${escapeHtml(result.extraWords.join(', '))}</div>` : ''}
         <div style="margin-top:10px;display:flex;flex-wrap:wrap;">${words}</div>
       </div>
     `;

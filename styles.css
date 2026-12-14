@@ -2978,6 +2978,237 @@ button {
   }
 }
 
+/* =========================================================
+   OFFICIAL DUOLINGO LISTEN AND TYPE (.det-lt-*)
+   ========================================================= */
+.det-lt-stage {
+  flex: 1;
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 20px 175px;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.det-lt-wrap {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.det-lt-title {
+  margin: 0 0 34px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #3C3C3C;
+  letter-spacing: -0.015em;
+}
+
+.det-lt-speaker {
+  width: 90px;
+  height: 90px;
+  border: none;
+  border-radius: 22px;
+  background: #1CB0F6;
+  border-bottom: 5px solid #1899D6;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, background 0.12s ease;
+}
+
+.det-lt-speaker:hover:not(:disabled) {
+  background: #22BAFF;
+}
+
+.det-lt-speaker:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 3px;
+}
+
+.det-lt-speaker:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.det-lt-speaker.playing {
+  box-shadow: 0 0 0 9px rgba(28, 176, 246, 0.18);
+}
+
+.det-lt-replays {
+  margin-top: 12px;
+  margin-bottom: 34px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8A95A5;
+}
+
+.det-lt-textarea {
+  width: 100%;
+  min-height: 128px;
+  padding: 15px 18px;
+  border-radius: 10px;
+  border: 1.5px solid #DCDCDC;
+  background: #F7F7F7;
+  color: #3C3C3C;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.det-lt-textarea::placeholder {
+  color: #A0A0A0;
+}
+
+.det-lt-textarea:focus {
+  background: #FFFFFF;
+  border-color: #1CB0F6;
+  box-shadow: 0 0 0 3px rgba(28, 176, 246, 0.14);
+}
+
+.det-lt-textarea:read-only {
+  background: #FAFAFA;
+  color: #4B4B4B;
+  cursor: default;
+}
+
+.det-lt-submit-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  background: #FFFFFF;
+  border-top: 1.5px solid #EEEEEE;
+  padding: 16px 24px 20px;
+}
+
+.det-lt-submit-bar.hidden {
+  display: none;
+}
+
+.det-lt-submit-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.det-lt-submit-inner .det-btn-blue {
+  width: 148px;
+  height: 46px;
+  border-radius: 12px;
+}
+
+.det-lt-drawer-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.det-lt-drawer-left {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.det-lt-answer-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+
+.det-lt-answer-label {
+  font-weight: 800;
+}
+
+.det-lt-answer-line {
+  font-weight: 500;
+}
+
+.det-rs-drawer.partial .det-lt-answer-label,
+.det-rs-drawer.partial .det-lt-answer-line {
+  color: #CD7900;
+}
+
+.det-rs-drawer.wrong .det-lt-answer-label,
+.det-rs-drawer.wrong .det-lt-answer-line {
+  color: #EA2B2B;
+}
+
+.det-lt-extra-note {
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.det-lt-miss-word {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+
+.det-lt-drawer-inner .det-rs-cta {
+  width: 148px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .det-lt-stage {
+    padding: 24px 16px 190px;
+  }
+
+  .det-lt-title {
+    font-size: 23px;
+    margin-bottom: 26px;
+  }
+
+  .det-lt-submit-inner {
+    justify-content: stretch;
+  }
+
+  .det-lt-submit-inner .det-btn-blue {
+    width: 100%;
+  }
+
+  .det-lt-drawer-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .det-lt-drawer-inner .det-rs-cta {
+    width: 100%;
+  }
+}
+
 
 /* =========================================================
    OFFICIAL DUOLINGO INTERACTIVE READING (.det-ir-*)
