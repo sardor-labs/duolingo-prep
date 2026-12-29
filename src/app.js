@@ -1343,14 +1343,24 @@ function startFillBlanksPractice(useAi) {
 
   const prefetchAiItem = (idx, diff) => {
     const s = loadState().settings;
-    if (!useAi || !s.apiKey || idx >= totalItems) {
+    if (idx >= totalItems) {
       prefetchedNext = null;
-      return;
+      return null;
+    }
+    if (useAi && s.apiKey) {
+      prefetchedNext = {
+        index: idx,
+        difficulty: diff,
+        promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: 'fill_blanks', difficulty: diff }).catch(() => null)
+      };
+      return prefetchedNext.promise;
     }
     prefetchedNext = {
       index: idx,
-      promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: 'fill_blanks', difficulty: diff }).catch(() => null)
+      difficulty: diff,
+      promise: generateInfiniteQuestion({ type: 'fill_blanks', difficulty: diff, seenIds, usedIds }).catch(() => null)
     };
+    return prefetchedNext.promise;
   };
 
   mainEl.innerHTML = getOwlLoaderHtml();
@@ -1509,19 +1519,23 @@ function startFillBlanksPractice(useAi) {
       const lang = settings.uiLang || 'uz';
       let item = null;
 
-      if (useAi && settings.apiKey) {
-        if (prefetchedNext && prefetchedNext.index === currentIndex) {
-          item = await prefetchedNext.promise;
-        }
-        if (!item) {
-          try {
-            item = await generateQuestion({ apiKey: settings.apiKey, model: settings.model, type: 'fill_blanks', difficulty: currentDiff });
-          } catch (err) {
-            showToast(`${t(lang, 'aiFallbackNotice')} (${err.message})`, 'error');
-          }
+      if (prefetchedNext && prefetchedNext.index === currentIndex && prefetchedNext.difficulty === currentDiff) {
+        item = await prefetchedNext.promise;
+      }
+      if (!item && useAi && settings.apiKey) {
+        try {
+          item = await generateQuestion({ apiKey: settings.apiKey, model: settings.model, type: 'fill_blanks', difficulty: currentDiff });
+        } catch (err) {
+          showToast(`${t(lang, 'aiFallbackNotice')} (${err.message})`, 'error');
         }
       }
-
+      if (!item) {
+        try {
+          item = await generateInfiniteQuestion({ type: 'fill_blanks', difficulty: currentDiff, seenIds, usedIds });
+        } catch {
+          item = null;
+        }
+      }
       if (!item) {
         item = pickQuestionFromBank('fill_blanks', currentDiff, usedIds, { seenIds });
       }
@@ -1530,7 +1544,7 @@ function startFillBlanksPractice(useAi) {
       usedIds.add(item.id);
       if (!item.isAiGenerated) {
         seenIds.add(item.id);
-        markSeenIds('fill_blanks', [item.id], maxKeep);
+        markSeenIds('fill_blanks', [item.id], Math.max(maxKeep, 500));
       }
       prefetchAiItem(currentIndex + 1, currentDiff);
 
@@ -1704,18 +1718,12 @@ function startFillBlanksPractice(useAi) {
     }, 550);
   });
 
-  if (useAi && settings.apiKey) {
-    Promise.all([
-      minDelay,
-      prefetchAiItem(0, currentDiff) || prefetchedNext?.promise
-    ]).then(() => {
-      if (!aborted) launchArena();
-    });
-  } else {
-    minDelay.then(() => {
-      if (!aborted) launchArena();
-    });
-  }
+  Promise.all([
+    minDelay,
+    prefetchAiItem(0, currentDiff) || Promise.resolve(null)
+  ]).then(() => {
+    if (!aborted) launchArena();
+  });
 }
 
 function startReadCompletePractice(useAi) {
@@ -1765,14 +1773,24 @@ function startReadCompletePractice(useAi) {
 
   const prefetchAiItem = (idx, diff) => {
     const s = loadState().settings;
-    if (!useAi || !s.apiKey || idx >= totalItems) {
+    if (idx >= totalItems) {
       prefetchedNext = null;
-      return;
+      return null;
+    }
+    if (useAi && s.apiKey) {
+      prefetchedNext = {
+        index: idx,
+        difficulty: diff,
+        promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: 'read_complete', difficulty: diff }).catch(() => null)
+      };
+      return prefetchedNext.promise;
     }
     prefetchedNext = {
       index: idx,
-      promise: generateQuestion({ apiKey: s.apiKey, model: s.model, type: 'read_complete', difficulty: diff }).catch(() => null)
+      difficulty: diff,
+      promise: generateInfiniteQuestion({ type: 'read_complete', difficulty: diff, seenIds, usedIds }).catch(() => null)
     };
+    return prefetchedNext.promise;
   };
 
   mainEl.innerHTML = getOwlLoaderHtml();
@@ -1944,19 +1962,23 @@ function startReadCompletePractice(useAi) {
       const lang = settings.uiLang || 'uz';
       let item = null;
 
-      if (useAi && settings.apiKey) {
-        if (prefetchedNext && prefetchedNext.index === currentIndex) {
-          item = await prefetchedNext.promise;
-        }
-        if (!item) {
-          try {
-            item = await generateQuestion({ apiKey: settings.apiKey, model: settings.model, type: 'read_complete', difficulty: currentDiff });
-          } catch (err) {
-            showToast(`${t(lang, 'aiFallbackNotice')} (${err.message})`, 'error');
-          }
+      if (prefetchedNext && prefetchedNext.index === currentIndex && prefetchedNext.difficulty === currentDiff) {
+        item = await prefetchedNext.promise;
+      }
+      if (!item && useAi && settings.apiKey) {
+        try {
+          item = await generateQuestion({ apiKey: settings.apiKey, model: settings.model, type: 'read_complete', difficulty: currentDiff });
+        } catch (err) {
+          showToast(`${t(lang, 'aiFallbackNotice')} (${err.message})`, 'error');
         }
       }
-
+      if (!item) {
+        try {
+          item = await generateInfiniteQuestion({ type: 'read_complete', difficulty: currentDiff, seenIds, usedIds });
+        } catch {
+          item = null;
+        }
+      }
       if (!item) {
         item = pickQuestionFromBank('read_complete', currentDiff, usedIds, { seenIds });
       }
@@ -1965,7 +1987,7 @@ function startReadCompletePractice(useAi) {
       usedIds.add(item.id);
       if (!item.isAiGenerated) {
         seenIds.add(item.id);
-        markSeenIds('read_complete', [item.id], maxKeep);
+        markSeenIds('read_complete', [item.id], Math.max(maxKeep, 500));
       }
       prefetchAiItem(currentIndex + 1, currentDiff);
 
@@ -2166,18 +2188,12 @@ function startReadCompletePractice(useAi) {
     }, 550);
   });
 
-  if (useAi && settings.apiKey) {
-    Promise.all([
-      minDelay,
-      prefetchAiItem(0, currentDiff) || prefetchedNext?.promise
-    ]).then(() => {
-      if (!aborted) launchArena();
-    });
-  } else {
-    minDelay.then(() => {
-      if (!aborted) launchArena();
-    });
-  }
+  Promise.all([
+    minDelay,
+    prefetchAiItem(0, currentDiff) || Promise.resolve(null)
+  ]).then(() => {
+    if (!aborted) launchArena();
+  });
 }
 
 function startInteractiveReadingPractice(useAi) {
@@ -2238,10 +2254,17 @@ function startInteractiveReadingPractice(useAi) {
       }
     }
     if (!loadedItem) {
+      try {
+        loadedItem = await generateInfiniteQuestion({ type: 'interactive_reading', difficulty: currentDiff, seenIds, usedIds });
+      } catch {
+        loadedItem = null;
+      }
+    }
+    if (!loadedItem) {
       loadedItem = pickQuestionFromBank('interactive_reading', currentDiff, usedIds, { seenIds });
     }
     if (loadedItem && !loadedItem.isAiGenerated) {
-      markSeenIds('interactive_reading', [loadedItem.id], maxKeep);
+      markSeenIds('interactive_reading', [loadedItem.id], Math.max(maxKeep, 400));
     }
   })();
 
@@ -3367,7 +3390,7 @@ function startListenTypePractice(useAi) {
       usedIds.add(item.id);
       if (!item.isAiGenerated) {
         seenIds.add(item.id);
-        markSeenIds('listen_type', [item.id], maxKeep);
+        markSeenIds('listen_type', [item.id], Math.max(maxKeep, 800));
       }
 
       let replaysLeft = 3;

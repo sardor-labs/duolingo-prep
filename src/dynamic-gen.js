@@ -202,6 +202,131 @@ const DYNAMIC_CTEST_CORPUS = [
     difficulty: 5,
     title: 'Rewilding Abandoned Farmland',
     text: 'Across mountainous regions of Europe and North America, economic shifts have left millions of acres of marginal farmland uncultivated. Rather than managing these landscapes intensively, conservationists increasingly advocate ecological rewilding to restore self-sustaining ecosystems. Allowing native forests to regenerate alongside reintroduced herbivores creates diverse mosaics of meadow, shrub, and woodland habitats. Over decades, deeper root networks stabilize fragile soils, absorb heavy floodwaters, and sequester substantial atmospheric carbon. Rewilding thus illustrates how stepping back judiciously can revitalize degraded environments.'
+  },
+  // Level 1 (4 fresh passages)
+  {
+    id: 'dc21',
+    difficulty: 1,
+    title: 'Keeping Indoor Plants Healthy',
+    text: 'Many people keep small green plants on their desks or near sunny kitchen windows. Plants brighten indoor rooms and make homes feel calm and welcoming throughout the year. To help them grow well, owners should place each pot where it gets the right amount of daylight. Watering once a week is usually enough, because too much water can damage the roots. Checking the soil with a finger before watering keeps the plant strong and healthy.'
+  },
+  {
+    id: 'dc22',
+    difficulty: 1,
+    title: 'Learning From Short Podcasts',
+    text: 'Short audio shows have become a popular way for students to practice listening every day. Unlike heavy textbooks, podcasts can be played while walking to school, riding the bus, or cooking dinner. Many hosts speak slowly and tell engaging stories about travel, history, or daily life. Listening to ten minutes each morning helps learners pick up useful phrases naturally. Over time, regular audio practice builds steady confidence in real conversations.'
+  },
+  {
+    id: 'dc23',
+    difficulty: 1,
+    title: 'Why Streets Use Warm Lighting',
+    text: 'At sunset, street lamps turn on across towns to guide drivers and walkers safely home. In the past, many cities used harsh white lamps that created bright glare in bedroom windows. Today, local planners prefer softer warm lights that use less energy and shine downward onto the road. Softer lighting protects the night sky so residents can still spot stars after dark. Well-placed lamps make evening streets feel both cozy and safe.'
+  },
+  {
+    id: 'dc24',
+    difficulty: 1,
+    title: 'The Joy of Baking Bread',
+    text: 'Baking a simple loaf of bread at home only requires flour, water, yeast, and a pinch of salt. After mixing the dough, bakers knead it by hand until it feels smooth and soft. Leaving the dough in a warm bowl allows tiny bubbles to form and lift it higher. An hour later, the oven fills the entire kitchen with a rich, comforting smell. Sharing warm sliced bread with friends turns an ordinary afternoon into a happy memory.'
+  },
+  // Level 2 (4 fresh passages)
+  {
+    id: 'dc25',
+    difficulty: 2,
+    title: 'How Ocean Tides Work',
+    text: 'Visitors at the beach often notice that seawater creeps higher up the sand and then pulls back twice each day. This steady rise and fall, known as the tide, is driven mainly by the gravity of the moon. As Earth spins, the moon pulls water gently toward the side facing it, creating a shallow bulge. Coastal fishers, boat captains, and surfers check tide charts before heading onto the water. Understanding local tides keeps shoreline travel safe and predictable.'
+  },
+  {
+    id: 'dc26',
+    difficulty: 2,
+    title: 'Why Glass Is Easy to Recycle',
+    text: 'Glass bottles and jars can be recycled over and over again without losing their clarity or strength. At sorting centers, workers separate clear, green, and brown glass before washing away paper labels. Next, machines crush the clean pieces into small chips that melt at lower temperatures than raw sand. Using recycled glass saves factory energy and reduces the amount of waste buried in landfills. Every rinsed jar placed in the recycling bin supports a cleaner city.'
+  },
+  {
+    id: 'dc27',
+    difficulty: 2,
+    title: 'Sleep Cycles and Morning Focus',
+    text: 'Good sleep is not just about spending eight hours in bed every night. During rest, the brain moves smoothly through light and deep stages that repair tired muscles and sort daily memories. Waking up suddenly in the middle of a deep stage often leaves people feeling slow and confused. Keeping a regular bedtime helps the body wake naturally right before the alarm rings. Students who rest well concentrate longer and remember new lessons more easily.'
+  },
+  {
+    id: 'dc28',
+    difficulty: 2,
+    title: 'Urban Beekeeping on Rooftops',
+    text: 'Surprisingly, honeybees often thrive on sunny city rooftops far above crowded streets. While rural farms sometimes plant only one crop, urban parks and balconies offer a rich mix of flowers from spring until autumn. Trained beekeepers place wooden hives behind low walls where bees stay safe from strong winds. These small colonies pollinate nearby fruit trees and backyard gardens across the neighborhood. In return, careful keepers harvest jars of golden honey each summer.'
+  },
+  // Level 3 (4 fresh passages)
+  {
+    id: 'dc29',
+    difficulty: 3,
+    title: 'How Birds Navigate Long Migrations',
+    text: 'Every autumn, millions of songbirds depart northern forests and fly thousands of miles toward warmer winter grounds. Scientists have learned that these travelers rely on several natural guides rather than a single sense. By day they track the position of the sun, while at night they read familiar star patterns across the sky. Many species can also detect subtle shifts in Earth’s magnetic field even through thick clouds. Combining these clues helps birds return to the exact same valley each spring.'
+  },
+  {
+    id: 'dc30',
+    difficulty: 3,
+    title: 'Geothermal Heating Beneath Cities',
+    text: 'Just a few meters beneath busy streets, underground soil stays at a steady temperature throughout every season. Geothermal heating systems use loops of buried pipe to move warm fluid from deep rock layers into buildings during winter. In hot summer months, the same loop carries indoor heat back underground to cool offices naturally. Although drilling the initial wells requires careful planning and funding, operating costs remain low for decades. Cities seeking cleaner energy increasingly look beneath their feet.'
+  },
+  {
+    id: 'dc31',
+    difficulty: 3,
+    title: 'Quiet Electric Ferries on Harbors',
+    text: 'Coastal towns that rely on diesel boats often deal with thick exhaust fumes and constant engine noise near the pier. Switching to electric ferries powered by large battery packs offers commuters a cleaner and calmer ride. While passengers unload their bikes, automated charging arms plug into the dock and refill the battery in minutes. Harbor wildlife also benefits from fewer fuel leaks and quieter waters beneath the hull. Reliable electric boats show how older coastal routes can modernize smoothly.'
+  },
+  {
+    id: 'dc32',
+    difficulty: 3,
+    title: 'How Ancient Maps Shaped Trade',
+    text: 'Long before satellite screens guided ships, sailors depended on hand-drawn sea charts copied carefully on animal skin. Mapmakers recorded safe harbors, sharp rocks, and steady wind patterns gathered from returning merchants. Although early drawings stretched distant coastlines out of shape, compass lines helped crews steer reliably across open water. Each voyage added fresh details that made future crossings faster and far less risky. Those fragile ink charts eventually linked distant ports across entire continents.'
+  },
+  // Level 4 (4 fresh passages)
+  {
+    id: 'dc33',
+    difficulty: 4,
+    title: 'Origami Principles in Modern Engineering',
+    text: 'The traditional art of paper folding now inspires engineers designing everything from medical devices to space solar arrays. By arranging crisp creases in exact geometric patterns, flat sheets can collapse into tiny bundles and unfold cleanly on demand. Spacecraft designers rely on folded panels to fit massive power wings inside narrow launch rockets. Surgeons also explore miniature folded tools that open smoothly only after reaching a target inside the body. Simple folds therefore solve complex problems without extra hinges or motors.'
+  },
+  {
+    id: 'dc34',
+    difficulty: 4,
+    title: 'Designing Concert Halls for Natural Sound',
+    text: 'Great acoustic spaces allow a single violin note to travel clearly to the farthest balcony without microphones. Architects achieve this balance by shaping curved ceilings and angling wooden panels to scatter sound waves evenly. Hard surfaces keep notes lively, while fabric seats absorb echoes so fast music never turns muddy. Engineers frequently test tiny scale models filled with ultrasonic tones before pouring real concrete. Careful shaping turns an ordinary building into a living instrument for listeners.'
+  },
+  {
+    id: 'dc35',
+    difficulty: 4,
+    title: 'The Science Behind Memory Palaces',
+    text: 'Ancient Greek speakers memorized lengthy speeches without paper by placing ideas inside familiar imagined rooms. This method, called the memory palace, pairs abstract facts with vivid visual images along a well-known route. Walking mentally from the front door to the kitchen lets learners recall items in exact order. Modern cognitive studies confirm that linking new words to spatial landmarks activates stronger brain networks than passive repetition. Even today, students adapt this classic trick for exams and talks.'
+  },
+  {
+    id: 'dc36',
+    difficulty: 4,
+    title: 'Vertical Farms Inside Former Warehouses',
+    text: 'As cities grow denser, some growers have turned empty brick warehouses into stacked indoor farms lit by LED lamps. Plants grow in shallow trays of mineral water instead of heavy field soil, cutting total water use dramatically. Controlled airflow keeps pests outside without spraying harsh chemicals on delicate leafy greens. Because harvests happen right beside local grocers, produce arrives crisper with far fewer truck miles. Although electricity costs remain challenging, falling lighting prices steadily improve urban farm budgets.'
+  },
+  // Level 5 (4 fresh passages)
+  {
+    id: 'dc37',
+    difficulty: 5,
+    title: 'Wind Forces and Suspension Bridges',
+    text: 'Long suspension bridges must withstand not only heavy truck traffic but also shifting gusts that push against steel decks. Engineers learned a hard lesson after famous collapses showed how steady winds can trigger rhythmic twisting waves. Modern designers place slim, rounded decks inside wind tunnels to verify that moving air slides smoothly around the frame. Vertical cables and hidden damping weights absorb sudden vibration before it builds into structural strain. Careful testing keeps vital coastal crossings steady during severe gales.'
+  },
+  {
+    id: 'dc38',
+    difficulty: 5,
+    title: 'Underwater Coral Nurseries',
+    text: 'Warming seas and coastal runoff have damaged fragile coral reefs that shelter nearly a quarter of marine fish. To speed recovery, marine teams now clip tiny fragments from resilient colonies and hang them on rope frames in clean water. Once these young corals grow into sturdy branches, divers cement them carefully onto bare stone ledges. Restored reefs quickly attract grazing fish and soften fierce storm waves before they reach low towns. Ongoing care ensures newly planted gardens endure future heat spikes.'
+  },
+  {
+    id: 'dc39',
+    difficulty: 5,
+    title: 'Conserving Aging Museum Textiles',
+    text: 'Historic silk robes and woven tapestries decay much faster than stone statues because dyes fade easily under bright light. Curators protect delicate fibers by rotating displays into cool, dark storage vaults after short gallery runs. Special cotton frames support the full weight of hanging cloth so gravity never pulls fragile threads apart. When small tears appear, specialists stitch fine matching filaments gently by hand without hiding original repairs. Patient care keeps centuries of daily craft alive for future visitors.'
+  },
+  {
+    id: 'dc40',
+    difficulty: 5,
+    title: 'Glacial Lakes and Mountain Safety',
+    text: 'As high mountain glaciers shrink under warmer summers, meltwater often pools behind loose walls of gravel and ice. These unstable basins can burst suddenly after rockfalls, sending fast mud waves down steep farming valleys. Mountain agencies combine satellite radar with local water sensors to spot rising lake levels weeks in advance. In risky spots, engineers dig narrow stone channels to drain excess water safely before pressure builds. Early monitoring gives downstream villages vital hours to move out of danger.'
   }
 ];
 
