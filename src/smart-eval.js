@@ -258,6 +258,36 @@ const STOP_WORDS = new Set([
   'first', 'last', 'next', 'only', 'both', 'same', 'most', 'find', 'give', 'take', 'come', 'came'
 ]);
 
+const PHOTO_SYNONYM_GROUPS = [
+  ['market', 'bazaar', 'bazar', 'stall', 'stalls', 'vendor', 'vendors', 'shop', 'shops', 'store', 'stores', 'shopping', 'shopper', 'shoppers', 'customer', 'customers', 'buyer', 'buy', 'buying', 'sell', 'selling', 'grocery', 'supermarket', 'booth', 'kiosk', 'merchandise'],
+  ['produce', 'vegetable', 'vegetables', 'veggies', 'fruit', 'fruits', 'apple', 'apples', 'tomato', 'tomatoes', 'onion', 'onions', 'carrot', 'carrots', 'cauliflower', 'broccoli', 'sprouts', 'greens', 'food', 'foods', 'grocery', 'groceries', 'bakery', 'bread', 'pastry', 'pastries', 'cake', 'cakes'],
+  ['outdoor', 'outdoors', 'outside', 'street', 'streets', 'road', 'roads', 'sidewalk', 'alley', 'avenue', 'plaza', 'square', 'courtyard', 'canopy', 'tent', 'tents', 'awning', 'umbrella', 'umbrellas', 'pavement', 'crosswalk'],
+  ['indoor', 'indoors', 'inside', 'room', 'rooms', 'interior', 'hall', 'hallway', 'corridor', 'lobby', 'floor', 'ceiling', 'wall', 'walls', 'window', 'windows', 'door', 'glass'],
+  ['building', 'buildings', 'brick', 'architecture', 'facade', 'house', 'houses', 'apartment', 'apartments', 'tower', 'towers', 'skyscraper', 'skyscrapers', 'rooftop', 'city', 'cities', 'urban', 'downtown', 'town', 'village', 'historic', 'bridge', 'bridges'],
+  ['people', 'person', 'crowd', 'crowded', 'busy', 'lively', 'group', 'groups', 'man', 'men', 'woman', 'women', 'child', 'children', 'kid', 'kids', 'boy', 'girl', 'student', 'students', 'worker', 'workers', 'visitor', 'visitors', 'passenger', 'passengers', 'pedestrian', 'pedestrians', 'tourist', 'tourists', 'couple', 'family', 'families', 'friend', 'friends'],
+  ['walk', 'walking', 'stroll', 'strolling', 'stand', 'standing', 'browse', 'browsing', 'gather', 'gathered', 'gathering', 'queue', 'line', 'move', 'moving', 'cross', 'crossing', 'wait', 'waiting'],
+  ['jacket', 'jackets', 'coat', 'coats', 'sweater', 'shirt', 'clothes', 'clothing', 'wear', 'wearing', 'dressed', 'hat', 'hats', 'cap', 'helmet', 'scarf', 'gloves', 'boots', 'shoes', 'winter', 'warm'],
+  ['table', 'tables', 'desk', 'desks', 'chair', 'chairs', 'bench', 'benches', 'counter', 'shelf', 'shelves', 'cloth', 'cloths', 'wooden', 'seat', 'seats', 'sitting', 'seated'],
+  ['truck', 'trucks', 'van', 'car', 'cars', 'taxi', 'bus', 'buses', 'train', 'trains', 'subway', 'metro', 'tram', 'streetcar', 'bicycle', 'bike', 'bikes', 'cycling', 'rider', 'vehicle', 'vehicles', 'traffic', 'station', 'platform', 'airport', 'terminal', 'ferry', 'boat', 'boats', 'ship', 'harbor', 'port', 'pier', 'dock', 'marina'],
+  ['cafe', 'coffee', 'tea', 'cup', 'cups', 'mug', 'drink', 'drinks', 'drinking', 'restaurant', 'diner', 'kitchen', 'chef', 'cook', 'cooking', 'meal', 'meals', 'lunch', 'dinner', 'breakfast', 'barista', 'waiter', 'menu', 'soup'],
+  ['library', 'book', 'books', 'bookstore', 'bookshop', 'notebook', 'paper', 'papers', 'read', 'reading', 'study', 'studying', 'class', 'classroom', 'lecture', 'school', 'university', 'campus', 'teacher', 'professor', 'learn', 'learning', 'write', 'writing', 'exam'],
+  ['office', 'laptop', 'laptops', 'computer', 'computers', 'screen', 'phone', 'work', 'working', 'meeting', 'team', 'colleague', 'colleagues', 'business', 'project', 'presentation', 'typing', 'discussing', 'talking', 'conversation'],
+  ['park', 'parks', 'garden', 'gardens', 'tree', 'trees', 'forest', 'woods', 'plant', 'plants', 'flower', 'flowers', 'grass', 'leaf', 'leaves', 'autumn', 'spring', 'summer', 'nature', 'greenhouse', 'botanical', 'trail', 'path', 'hike', 'hiking', 'mountain', 'mountains', 'hill', 'valley', 'rock', 'rocks'],
+  ['water', 'lake', 'river', 'ocean', 'sea', 'beach', 'shore', 'coast', 'wave', 'waves', 'sand', 'kayak', 'paddle', 'paddling', 'row', 'rowing', 'fish', 'fishing', 'sunset', 'sunrise', 'sky', 'clouds', 'rain', 'rainy', 'wet', 'snow', 'snowy', 'fog', 'foggy', 'sunny', 'sunlight', 'bright', 'calm', 'peaceful'],
+  ['museum', 'gallery', 'art', 'painting', 'paintings', 'sculpture', 'exhibit', 'exhibition', 'music', 'musician', 'guitar', 'violin', 'piano', 'concert', 'stage', 'perform', 'performing', 'sing', 'camera', 'pottery', 'clay', 'craft', 'studio', 'workshop', 'paint', 'painter', 'canvas'],
+  ['lab', 'laboratory', 'science', 'scientist', 'microscope', 'equipment', 'experiment', 'research', 'medical', 'hospital', 'doctor', 'construction', 'crane', 'repair', 'wood', 'carpenter', 'tool', 'tools'],
+  ['dog', 'dogs', 'cat', 'cats', 'pet', 'pets', 'bird', 'birds', 'horse', 'horses', 'animal', 'animals', 'soccer', 'football', 'ball', 'player', 'players', 'field', 'sport', 'sports', 'run', 'running', 'play', 'playing', 'game', 'picnic']
+];
+
+const PHOTO_WORD_TO_GROUPS = new Map();
+PHOTO_SYNONYM_GROUPS.forEach((group, gIdx) => {
+  for (const w of group) {
+    const list = PHOTO_WORD_TO_GROUPS.get(w) || [];
+    list.push(gIdx);
+    PHOTO_WORD_TO_GROUPS.set(w, list);
+  }
+});
+
 function tokenizeWords(text) {
   return String(text || '')
     .toLowerCase()
@@ -265,7 +295,26 @@ function tokenizeWords(text) {
     .match(/[a-z']+/g) || [];
 }
 
-function analyzeLinguistics(text, referenceText = '') {
+function getPhotoConceptGroups(tokens) {
+  const matched = new Set();
+  for (const tok of tokens) {
+    const direct = PHOTO_WORD_TO_GROUPS.get(tok);
+    if (direct) {
+      for (const gIdx of direct) matched.add(gIdx);
+      continue;
+    }
+    if (tok.length >= 5) {
+      for (const [sw, groups] of PHOTO_WORD_TO_GROUPS.entries()) {
+        if (Math.abs(sw.length - tok.length) <= 1 && Math.min(sw.length, tok.length) >= 4 && levenshtein(tok, sw) <= 1) {
+          for (const gIdx of groups) matched.add(gIdx);
+        }
+      }
+    }
+  }
+  return matched;
+}
+
+function analyzeLinguistics(text, referenceText = '', { isPhotoTask = false } = {}) {
   const trimmed = String(text || '').trim();
   const tokens = tokenizeWords(trimmed);
   const wordCount = tokens.length;
@@ -315,9 +364,22 @@ function analyzeLinguistics(text, referenceText = '') {
       relevanceHits += 1;
     }
   }
+  if (isPhotoTask) {
+    const refAllTokens = tokenizeWords(referenceText).filter((w) => w.length >= 3);
+    const userAllTokens = [...uniqueTokens].filter((w) => w.length >= 3);
+    const refGroups = getPhotoConceptGroups(refAllTokens);
+    const userGroups = getPhotoConceptGroups(userAllTokens);
+    let conceptHits = 0;
+    for (const gIdx of refGroups) {
+      if (userGroups.has(gIdx)) conceptHits += 1;
+    }
+    relevanceHits = Math.max(relevanceHits, conceptHits);
+  }
   const refTokenCount = refTokens.length;
   const relevanceRatio = refTokenCount > 0
-    ? Math.min(1, relevanceHits / Math.min(5, Math.max(2, Math.round(refTokenCount * 0.22))))
+    ? (isPhotoTask
+      ? Math.min(1, relevanceHits / 3)
+      : Math.min(1, relevanceHits / Math.min(5, Math.max(2, Math.round(refTokenCount * 0.22)))))
     : 0.85;
 
   return {
@@ -487,7 +549,8 @@ export async function evaluateWritingSmart({
   lang = 'uz'
 }) {
   const trimmed = String(userResponse || '').trim();
-  const analysis = analyzeLinguistics(trimmed, `${prompt} ${imageDescription}`);
+  const isPhotoTask = taskType === 'write_photo';
+  const analysis = analyzeLinguistics(trimmed, `${prompt} ${imageDescription}`, { isPhotoTask });
   const { minWords, targetWords } = getTaskTargets(taskType);
 
   if (analysis.wordCount < 5) {
@@ -527,9 +590,11 @@ export async function evaluateWritingSmart({
   const sentenceBalance = isRunOn ? -18 : (analysis.avgSentenceLen >= 9 && analysis.avgSentenceLen <= 25 ? 12 : 4);
   const isOffTopic = analysis.refTokenCount >= 3 && (
     analysis.relevanceHits === 0 ||
-    (analysis.refTokenCount >= 6 && analysis.relevanceHits <= 1)
+    (!isPhotoTask && analysis.refTokenCount >= 6 && analysis.relevanceHits <= 1)
   );
-  const isWeakTopic = !isOffTopic && analysis.refTokenCount >= 3 && analysis.relevanceRatio < 0.35;
+  const isWeakTopic = !isOffTopic && analysis.refTokenCount >= 3 && (
+    isPhotoTask ? (analysis.relevanceHits === 1 && analysis.relevanceRatio < 0.35) : (analysis.relevanceRatio < 0.35)
+  );
 
   // 1. Content: requires actual topic relevance (off-topic templates must score low even if long)
   const contentRaw = 24 + (analysis.wordCount >= minWords ? 26 : (analysis.wordCount / minWords) * 20) + analysis.relevanceRatio * 82 + Math.min(18, lengthFactor * 16);
@@ -790,7 +855,8 @@ export async function evaluateSpeakingSmart({
 
   // Open speaking tasks: speak_photo, read_then_speak, speaking_sample
   const targetSec = taskType === 'speaking_sample' ? 110 : 60;
-  const analysis = analyzeLinguistics(cleanTranscript, `${prompt} ${imageDescription}`);
+  const isPhotoSpeak = taskType === 'speak_photo';
+  const analysis = analyzeLinguistics(cleanTranscript, `${prompt} ${imageDescription}`, { isPhotoTask: isPhotoSpeak });
   const lexicalDiversityPct = Math.round(analysis.lexicalDiversity * 100);
 
   let lt = { ok: false, matches: [], correctedText: cleanTranscript, grammarErrors: 0, spellingErrors: 0, punctuationErrors: 0 };
@@ -828,9 +894,11 @@ export async function evaluateSpeakingSmart({
   const gramErrorDensity = (spokenGramErrors.length / Math.max(12, wordCount)) * 20;
   const isSpkOffTopic = analysis.refTokenCount >= 3 && (
     analysis.relevanceHits === 0 ||
-    (analysis.refTokenCount >= 6 && analysis.relevanceHits <= 1)
+    (!isPhotoSpeak && analysis.refTokenCount >= 6 && analysis.relevanceHits <= 1)
   );
-  const isSpkWeakTopic = !isSpkOffTopic && analysis.refTokenCount >= 3 && analysis.relevanceRatio < 0.35;
+  const isSpkWeakTopic = !isSpkOffTopic && analysis.refTokenCount >= 3 && (
+    isPhotoSpeak ? (analysis.relevanceHits === 1 && analysis.relevanceRatio < 0.35) : (analysis.relevanceRatio < 0.35)
+  );
 
   // 1. Content: relevance, style, development, effect on listener
   let content = roundDetScore(Math.min(155, Math.max(20, 28 + timeFactor * 40 + analysis.relevanceRatio * 82)));

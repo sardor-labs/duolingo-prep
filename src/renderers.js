@@ -1966,12 +1966,19 @@ export function renderFeedbackCard({ item, result, lang = 'uz', onSaveMistake })
             <div class="det-sample-answer-body">${escapeHtml(result.sampleAnswer)}</div>
           </div>
         ` : ''}
-        ${fb.upgradedVersion || fb.modelAnswer ? `
-          <div style="margin-top:14px;background:var(--green-soft);border:1px solid #B7E8C7;border-radius:12px;padding:14px;">
-            <div style="font-size:12px;font-weight:800;color:#187A38;margin-bottom:6px;">★ 140+ BAND MODEL RESPONSE</div>
-            <div style="font-size:13.5px;line-height:1.6;">${escapeHtml(fb.upgradedVersion || fb.modelAnswer)}</div>
-          </div>
-        ` : ''}
+        ${fb.upgradedVersion || fb.modelAnswer ? (
+          fb.isSmartFreeEval ? `
+            <div style="margin-top:14px;background:#F0F8FF;border:1px solid #C5E2FA;border-radius:12px;padding:14px;">
+              <div style="font-size:12px;font-weight:800;color:#1565A8;margin-bottom:6px;">✏️ ${lang === 'uz' ? 'GRAMMATIK TUZATILGAN MATNINGIZ (LANGUAGETOOL)' : 'YOUR GRAMMAR-CORRECTED DRAFT (LANGUAGETOOL)'}</div>
+              <div style="font-size:13.5px;line-height:1.6;">${escapeHtml(fb.upgradedVersion || fb.modelAnswer)}</div>
+            </div>
+          ` : `
+            <div style="margin-top:14px;background:var(--green-soft);border:1px solid #B7E8C7;border-radius:12px;padding:14px;">
+              <div style="font-size:12px;font-weight:800;color:#187A38;margin-bottom:6px;">★ 140+ BAND MODEL RESPONSE</div>
+              <div style="font-size:13.5px;line-height:1.6;">${escapeHtml(fb.upgradedVersion || fb.modelAnswer)}</div>
+            </div>
+          `
+        ) : ''}
         ${(fb.keyTips || []).length ? `
           <ul style="margin:12px 0 0;padding-left:18px;font-size:13px;color:var(--ink-muted);">
             ${fb.keyTips.map((tip) => `<li>${escapeHtml(tip)}</li>`).join('')}
